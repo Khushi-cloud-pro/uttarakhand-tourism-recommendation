@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – Uttarakhand Tourism</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; overflow-x: hidden; }
+        body {
+            font-family: 'Poppins', system-ui, sans-serif;
+            background: #f0f4f8;
+            color: #1e293b;
+        }
+
+        /* ── Sidebar ─────────────────────────────── */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f5132 0%, #083320 100%);
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+        .sidebar-brand {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .sidebar-brand h5 {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            margin: 0;
+        }
+        .sidebar-brand small { color: rgba(255,255,255,0.5); font-size: 0.72rem; }
+        .sidebar-nav { padding: 16px 12px; flex: 1; }
+        .nav-section-label {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 8px 6px;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 2px;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+        .sidebar-link i { font-size: 1rem; width: 18px; }
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* ── Main Content ────────────────────────── */
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+            padding: 0;
+        }
+        .top-bar {
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .page-content { padding: 28px; }
+
+        /* ── Stat Cards ──────────────────────────── */
+        .stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid #0f5132;
+            transition: transform 0.2s;
+            height: 100%;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card.online  { border-left-color: #22c55e; }
+        .stat-card.offline { border-left-color: #94a3b8; }
+        .stat-card.danger  { border-left-color: #ef4444; }
+        .stat-card.warning { border-left-color: #f59e0b; }
+        .stat-card.info    { border-left-color: #0ea5e9; }
+        .stat-card.purple  { border-left-color: #8b5cf6; }
+        .stat-number { font-size: 2rem; font-weight: 700; color: #0f5132; line-height: 1; }
+        .stat-number.green  { color: #22c55e; }
+        .stat-number.red    { color: #ef4444; }
+        .stat-number.blue   { color: #0ea5e9; }
+        .stat-number.yellow { color: #f59e0b; }
+        .stat-number.purple { color: #8b5cf6; }
+
+        /* ── Tabs ────────────────────────────────── */
+        .admin-tabs .nav-link {
+            color: #64748b;
+            font-weight: 500;
+            border-radius: 8px 8px 0 0;
+            padding: 10px 18px;
+            border: 1px solid transparent;
+        }
+        .admin-tabs .nav-link.active {
+            color: #0f5132;
+            background: #fff;
+            border-color: #dee2e6 #dee2e6 #fff;
+            font-weight: 600;
+        }
+
+        /* ── Table ───────────────────────────────── */
+        .admin-table thead th {
+            background: #f8fafc;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+        .admin-table td { font-size: 0.875rem; vertical-align: middle; }
+
+        /* ── ML Panel ────────────────────────────── */
+        .ml-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .ml-trained   { background: #dcfce7; color: #16a34a; }
+        .ml-untrained { background: #fef3c7; color: #d97706; }
+
+        /* ── Pulse ───────────────────────────────── */
+        .pulse-dot {
+            width: 8px; height: 8px;
+            background: #22c55e; border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0%   { box-shadow: 0 0 0 0   rgba(34,197,94,0.7); }
+            70%  { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+            100% { box-shadow: 0 0 0 0   rgba(34,197,94,0); }
+        }
+
+        /* ── Section panel ───────────────────────── */
+        .panel {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .panel-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel-header h5 { margin: 0; font-weight: 700; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════════ -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <h5>🏔️ Admin Panel</h5>
+        <small>Uttarakhand Tourism</small>
+    </div>
+
+    <div class="sidebar-nav">
+        <div class="nav-section-label">Dashboard</div>
+        <a class="sidebar-link active" onclick="showTab('overview')">
+            <i class="bi bi-grid-fill"></i> Overview
+        </a>
+        <a class="sidebar-link" onclick="showTab('users')">
+            <i class="bi bi-people-fill"></i> User Management
+        </a>
+        <a class="sidebar-link" onclick="showTab('feedbacks')">
+            <i class="bi bi-chat-quote-fill"></i> Reviews & Feedback
+        </a>
+        <a class="sidebar-link" onclick="showTab('logs')">
+            <i class="bi bi-clock-history"></i> Recommendation Logs
+        </a>
+
+        <div class="nav-section-label mt-2">Machine Learning</div>
+        <a class="sidebar-link" onclick="showTab('ml')">
+            <i class="bi bi-cpu-fill"></i> ML Model
+        </a>
+        <a class="sidebar-link" onclick="showTab('destinations')">
+            <i class="bi bi-geo-alt-fill"></i> Destination Stats
+        </a>
+
+        <div class="nav-section-label mt-2">Content Management</div>
+        <a class="sidebar-link" onclick="showTab('content_regions')">
+            <i class="bi bi-map-fill"></i> Cultural Regions ({{ stats.total_regions }})
+        </a>
+        <a class="sidebar-link" onclick="showTab('content_foods')">
+            <i class="bi bi-egg-fried"></i> Local Cuisine ({{ stats.total_foods }})
+        </a>
+        <a class="sidebar-link" onclick="showTab('content_festivals')">
+            <i class="bi bi-calendar-event-fill"></i> Festivals & Events ({{ stats.total_festivals }})
+        </a>
+        <a class="sidebar-link" onclick="showTab('content_weddings')">
+            <i class="bi bi-hearts"></i> Weddings ({{ stats.total_weddings }})
+        </a>
+
+        <div class="nav-section-label mt-2">Bookings & Reservations</div>
+        <a class="sidebar-link" onclick="showTab('wedding_bookings')">
+            <i class="bi bi-calendar-check-fill text-warning"></i> Wedding Bookings
+            {% if stats.pending_wedding_bookings > 0 %}
+            <span class="badge bg-danger ms-auto rounded-pill px-2">{{ stats.pending_wedding_bookings }} new</span>
+            {% else %}
+            <span class="badge bg-white text-dark border ms-auto">{{ stats.total_wedding_bookings }}</span>
+            {% endif %}
+        </a>
+
+        <div class="nav-section-label mt-2">System</div>
+        <a class="sidebar-link" href="{{ url_for('index') }}" target="_blank">
+            <i class="bi bi-box-arrow-up-right"></i> View Website
+        </a>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="pulse-dot"></div>
+            <div>
+                <div style="color:#fff;font-size:0.82rem;font-weight:600;">{{ current_user.username }}</div>
+                <div style="color:rgba(255,255,255,0.4);font-size:0.7rem;">Administrator</div>
+            </div>
+        </div>
+        <a href="{{ url_for('admin_logout') }}" class="btn btn-sm btn-outline-light w-100">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════ -->
+<div class="main-content">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div>
+            <span id="page-title" class="fw-bold text-dark fs-5">Live Analytics & Overview</span>
+            <span class="text-muted small ms-2">Real-time session & data monitoring</span>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <a href="{{ url_for('admin_logout') }}" class="btn btn-sm btn-danger px-3">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="px-4 pt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="page-content">
+
+        <!-- ════════════════════════════════════
+             TAB: OVERVIEW
+        ════════════════════════════════════ -->
+        <div id="tab-overview">
+            <!-- Stat Cards Row 1 -->
+            <div class="row g-3 mb-4">
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card">
+                        <div class="text-muted small text-uppercase fw-semibold mb-1">Total Users</div>
+                        <div class="stat-number">{{ stats.total_users }}</div>
+                        <div class="text-muted small mt-1"><i class="bi bi-people"></i> Registered</div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card online">
+                        <div class="text-muted small text-uppercase fw-semibold mb-1">Online Now</div>
+                        <div class="stat-number green">{{ stats.active_users }}</div>
+                        <div class="text-muted small mt-1"><span class="pulse-dot"></span> Live</div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card offline">
+                        <div class="text-muted small text-uppercase fw-semibold mb-1">Offline</div>
+                        <div class="stat-number" style="color:#94a3b8;">{{ stats.offline_users }}</div>
+                        <div class="text-muted small mt-1"><i class="bi bi-moon"></i> Inactive</div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card danger">
+                        <div class="text-muted small text-uppercase fw-semibold mb-1">Banned</div>
+                        <div class="stat-number red">{{ stats.banned_users }}</div>
+                        <div class="text-muted small mt-1"><i class="bi bi-slash-circle"></i> Suspended</div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card info">
+                        <div class="text-muted small text-uppercase fw-semibold mb-1">Queries</div>
+                        <div class="stat-number blue">{{ stats.total_recommendations }}</div>
+                        <div class="text-muted small mt-1"><i class="bi bi-compass"></i> Searches</div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card warning">
+                        <div class="text-muted small text-uppercase fw-semibold mb-1">Avg Rating</div>
+                        <div class="stat-number yellow">{{ stats.avg_rating }}</div>
+                        <div class="text-muted small mt-1"><i class="bi bi-star-fill"></i> / 5.0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary stats row -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="panel p-4 text-center">
+                        <div class="fs-1 text-warning"><i class="bi bi-star-fill"></i></div>
+                        <div class="fs-3 fw-bold mt-1">{{ stats.total_feedbacks }}</div>
+                        <div class="text-muted small">Total Reviews</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="panel p-4 text-center">
+                        <div class="fs-1 text-danger"><i class="bi bi-box-arrow-right"></i></div>
+                        <div class="fs-3 fw-bold mt-1">{{ stats.users_left }}</div>
+                        <div class="text-muted small">Session Exits</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="panel p-4 text-center">
+                        <div class="fs-1 {% if ml_info.trained %}text-success{% else %}text-warning{% endif %}">
+                            <i class="bi bi-cpu-fill"></i>
+                        </div>
+                        <div class="fs-3 fw-bold mt-1">{{ ml_info.training_samples }}</div>
+                        <div class="text-muted small">ML Training Samples</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="panel p-4 text-center">
+                        <div class="fs-1 text-primary"><i class="bi bi-geo-alt-fill"></i></div>
+                        <div class="fs-3 fw-bold mt-1">30</div>
+                        <div class="text-muted small">Destinations Indexed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Modules Overview -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="panel p-3 d-flex align-items-center justify-content-between" onclick="showTab('content_regions')" style="cursor:pointer;">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-bold">Regions</div>
+                            <div class="fs-4 fw-bold text-success">{{ stats.total_regions }}</div>
+                            <small class="text-muted">Garhwal, Kumaon & Jaunsar</small>
+                        </div>
+                        <div class="fs-2 text-success"><i class="bi bi-map"></i></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="panel p-3 d-flex align-items-center justify-content-between" onclick="showTab('content_foods')" style="cursor:pointer;">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-bold">Pahadi Dishes</div>
+                            <div class="fs-4 fw-bold text-warning">{{ stats.total_foods }}</div>
+                            <small class="text-muted">Traditional Cuisine</small>
+                        </div>
+                        <div class="fs-2 text-warning"><i class="bi bi-egg-fried"></i></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="panel p-3 d-flex align-items-center justify-content-between" onclick="showTab('content_festivals')" style="cursor:pointer;">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-bold">Festivals</div>
+                            <div class="fs-4 fw-bold text-danger">{{ stats.total_festivals }}</div>
+                            <small class="text-muted">Fairs & Shrines</small>
+                        </div>
+                        <div class="fs-2 text-danger"><i class="bi bi-calendar-event"></i></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="panel p-3 d-flex align-items-center justify-content-between" onclick="showTab('content_weddings')" style="cursor:pointer;">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-bold">Weddings</div>
+                            <div class="fs-4 fw-bold" style="color:#be185d;">{{ stats.total_weddings }}</div>
+                            <small class="text-muted">Himalayan Venues</small>
+                        </div>
+                        <div class="fs-2" style="color:#be185d;"><i class="bi bi-hearts"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wedding Bookings Quick Card -->
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <div class="panel p-3 d-flex flex-wrap align-items-center justify-content-between" style="border-left: 4px solid #be185d; cursor:pointer;" onclick="showTab('wedding_bookings')">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="fs-1" style="color:#be185d;"><i class="bi bi-calendar-heart-fill"></i></div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-dark">Himalayan Wedding Bookings & Client Inquiries</h5>
+                                <div class="text-muted small">Real-time consultation requests, guest logistics, and venue confirmations</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 mt-2 mt-md-0">
+                            <span class="badge bg-warning text-dark px-3 py-2 fs-6 fw-bold">
+                                {{ stats.pending_wedding_bookings }} Pending Action
+                            </span>
+                            <span class="badge bg-success text-white px-3 py-2 fs-6 fw-bold">
+                                {{ stats.total_wedding_bookings }} Total Registered
+                            </span>
+                            <button class="btn btn-sm btn-outline-dark fw-semibold">View Bookings →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reset Analytics -->
+            <div class="panel p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="fw-semibold">Reset Analytics Counters</span>
+                    <span class="text-muted small ms-2">Clears recommendation & exit counts to zero</span>
+                </div>
+                <form action="{{ url_for('admin_reset_analytics') }}" method="POST"
+                      onsubmit="return confirm('Reset all analytics counters to 0?')">
+                    <button class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash3"></i> Reset Counters
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: USERS
+        ════════════════════════════════════ -->
+        <div id="tab-users" style="display:none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h5><i class="bi bi-person-lines-fill text-primary"></i> Registered Users Directory</h5>
+                    <span class="badge bg-primary-subtle text-primary">{{ users|length }} total</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Banned</th>
+                                <th>Last Active</th>
+                                <th>Joined</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr class="{% if u.is_banned %}table-danger{% endif %}">
+                                <td class="text-muted small">{{ u.id }}</td>
+                                <td class="fw-semibold">{{ u.username }}</td>
+                                <td class="text-muted small">{{ u.email }}</td>
+                                <td>
+                                    <span class="badge {{ 'bg-success' if u.role == 'admin' else 'bg-secondary' }}">
+                                        {{ u.role|upper }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if u.is_online %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2">
+                                            <span class="pulse-dot"></span> Online
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border px-2">Offline</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if u.is_banned %}
+                                        <span class="badge bg-danger">Banned</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark border">Active</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ u.last_active }}</td>
+                                <td class="text-muted small">{{ u.created_at[:10] }}</td>
+                                <td class="text-end">
+                                    {% if u.id != current_user.id %}
+                                    <div class="d-flex gap-1 justify-content-end">
+                                        <!-- Promote / Demote -->
+                                        <form action="{{ url_for('admin_promote_user', uid=u.id) }}" method="POST">
+                                            <button class="btn btn-xs btn-outline-primary" title="{{ 'Demote to User' if u.role == 'admin' else 'Promote to Admin' }}"
+                                                style="font-size:0.72rem; padding:2px 8px;">
+                                                <i class="bi {{ 'bi-arrow-down-circle' if u.role == 'admin' else 'bi-arrow-up-circle' }}"></i>
+                                                {{ 'Demote' if u.role == 'admin' else 'Promote' }}
+                                            </button>
+                                        </form>
+
+                                        <!-- Ban / Unban -->
+                                        <form action="{{ url_for('admin_ban_user', uid=u.id) }}" method="POST">
+                                            <button class="btn btn-xs {{ 'btn-outline-success' if u.is_banned else 'btn-outline-warning' }}"
+                                                style="font-size:0.72rem; padding:2px 8px;"
+                                                title="{{ 'Unban User' if u.is_banned else 'Ban User' }}">
+                                                <i class="bi {{ 'bi-person-check' if u.is_banned else 'bi-person-slash' }}"></i>
+                                                {{ 'Unban' if u.is_banned else 'Ban' }}
+                                            </button>
+                                        </form>
+
+                                        <!-- Reset Password -->
+                                        <button class="btn btn-xs btn-outline-secondary" style="font-size:0.72rem; padding:2px 8px;"
+                                            data-bs-toggle="modal" data-bs-target="#resetPwdModal{{ u.id }}"
+                                            title="Reset Password">
+                                            <i class="bi bi-key"></i>
+                                        </button>
+
+                                        <!-- Delete -->
+                                        <form action="{{ url_for('admin_delete_user', uid=u.id) }}" method="POST"
+                                              onsubmit="return confirm('Permanently delete user {{ u.username }}? This cannot be undone.')">
+                                            <button class="btn btn-xs btn-outline-danger" style="font-size:0.72rem; padding:2px 8px;" title="Delete User">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted small">You</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reset Password Modals -->
+            {% for u in users %}
+            {% if u.id != current_user.id %}
+            <div class="modal fade" id="resetPwdModal{{ u.id }}" tabindex="-1">
+                <div class="modal-dialog modal-sm">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h6 class="modal-title fw-bold">Reset Password – {{ u.username }}</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form action="{{ url_for('admin_reset_password', uid=u.id) }}" method="POST">
+                            <div class="modal-body">
+                                <label class="form-label small fw-semibold">New Password (min 6 chars)</label>
+                                <input type="password" name="new_password" class="form-control form-control-sm" minlength="6" required placeholder="Enter new password">
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-sm btn-success">Set Password</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: FEEDBACKS
+        ════════════════════════════════════ -->
+        <div id="tab-feedbacks" style="display:none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h5><i class="bi bi-chat-quote-fill text-warning"></i> All Traveler Reviews</h5>
+                    <span class="badge bg-warning-subtle text-warning">{{ feedbacks|length }} reviews</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>User</th>
+                                <th>Destination</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fb in feedbacks %}
+                            <tr>
+                                <td class="text-muted small">{{ fb.id }}</td>
+                                <td class="fw-semibold">{{ fb.username }}</td>
+                                <td>
+                                    <span class="badge bg-success-subtle text-success">
+                                        {{ fb.destination_name or 'Dest #' ~ fb.destination_id }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-warning">
+                                        {% for _ in range(fb.rating) %}⭐{% endfor %}
+                                    </span>
+                                    <span class="text-muted small">({{ fb.rating }}/5)</span>
+                                </td>
+                                <td class="small text-muted" style="max-width:250px;">{{ fb.comment }}</td>
+                                <td class="text-muted small">{{ fb.created_at[:16] }}</td>
+                                <td>
+                                    <form action="{{ url_for('admin_delete_feedback', fid=fb.id) }}" method="POST"
+                                          onsubmit="return confirm('Delete this review?')">
+                                        <button class="btn btn-xs btn-outline-danger" style="font-size:0.72rem; padding:2px 8px;">
+                                            <i class="bi bi-trash3"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="7" class="text-center py-5 text-muted">No reviews submitted yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: RECOMMENDATION LOGS
+        ════════════════════════════════════ -->
+        <div id="tab-logs" style="display:none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h5><i class="bi bi-clock-history text-success"></i> Recent Recommendation Queries</h5>
+                    <span class="badge bg-success-subtle text-success">Last {{ logs|length }}</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>User</th>
+                                <th>Budget</th>
+                                <th>Days</th>
+                                <th>Type</th>
+                                <th>Season</th>
+                                <th>Interest</th>
+                                <th>Top Result</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td class="text-muted small">{{ log.id }}</td>
+                                <td>{{ log.username or 'Guest' }}</td>
+                                <td>₹{{ "{:,.0f}".format(log.budget) }}</td>
+                                <td>{{ log.days }}d</td>
+                                <td><span class="badge bg-primary-subtle text-primary">{{ log.travel_type }}</span></td>
+                                <td>{{ log.season|capitalize }}</td>
+                                <td>{{ log.interest|capitalize }}</td>
+                                <td class="fw-bold text-success">{{ log.top_recommended }}</td>
+                                <td class="text-muted small">{{ log.created_at[:16] }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="9" class="text-center py-5 text-muted">No queries logged yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: ML MODEL
+        ════════════════════════════════════ -->
+        <div id="tab-ml" style="display:none;">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="panel p-4">
+                        <h5 class="fw-bold mb-4"><i class="bi bi-cpu-fill text-success"></i> ML Feedback Model Status</h5>
+
+                        <div class="mb-4">
+                            <span class="ml-status-badge {{ 'ml-trained' if ml_info.trained else 'ml-untrained' }}">
+                                <i class="bi {{ 'bi-check-circle-fill' if ml_info.trained else 'bi-clock-history' }}"></i>
+                                {{ 'Model Trained & Active' if ml_info.trained else 'Not Trained Yet' }}
+                            </span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-3 text-center border">
+                                    <div class="fw-bold fs-4 text-success">{{ ml_info.training_samples }}</div>
+                                    <div class="text-muted small">Training Samples</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-3 text-center border">
+                                    <div class="fw-bold fs-4 text-primary">{{ ml_info.model_accuracy }}</div>
+                                    <div class="text-muted small">R² Score</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-3 text-center border">
+                                    <div class="fw-bold fs-4 text-warning">{{ ml_info.destinations_scored }}</div>
+                                    <div class="text-muted small">Destinations Scored</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded-3 text-center border">
+                                    <div class="fw-bold fs-4">Ridge</div>
+                                    <div class="text-muted small">Model Algorithm</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form action="{{ url_for('admin_retrain_ml') }}" method="POST">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-arrow-repeat"></i> Retrain ML Model on Latest Feedback
+                            </button>
+                        </form>
+                        <p class="text-muted small mt-2 mb-0">
+                            <i class="bi bi-info-circle"></i> Model auto-retrains on every new feedback submission. Minimum 3 reviews required.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="panel p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-diagram-3-fill text-primary"></i> How the ML System Works</h5>
+                        <div class="d-flex flex-column gap-3">
+                            <div class="p-3 bg-light rounded-3 border-start border-4 border-success">
+                                <div class="fw-semibold small mb-1">1. Data Collection</div>
+                                <div class="text-muted small">Every user star-rating and review is stored in the <code>feedbacks</code> table linked to a destination ID.</div>
+                            </div>
+                            <div class="p-3 bg-light rounded-3 border-start border-4 border-primary">
+                                <div class="fw-semibold small mb-1">2. Feature Engineering</div>
+                                <div class="text-muted small">Each feedback row is converted into a 10-feature vector: nature, adventure, religious, wildlife, snow, peace, budget, days, average destination rating, and review count.</div>
+                            </div>
+                            <div class="p-3 bg-light rounded-3 border-start border-4 border-warning">
+                                <div class="fw-semibold small mb-1">3. Ridge Regression Training</div>
+                                <div class="text-muted small">A Ridge regression model is fitted to predict normalised rating (0–1) per destination. R² score measures prediction quality.</div>
+                            </div>
+                            <div class="p-3 bg-light rounded-3 border-start border-4 border-danger">
+                                <div class="fw-semibold small mb-1">4. Score Blending (±5% Adjustment)</div>
+                                <div class="text-muted small">The learned quality score adjusts each destination's final recommendation score by up to ±5%, causing highly-rated places to rank higher over time.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: DESTINATION STATS
+        ════════════════════════════════════ -->
+        <div id="tab-destinations" style="display:none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h5><i class="bi bi-geo-alt-fill text-danger"></i> Per-Destination Feedback Statistics</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Destination ID</th>
+                                <th>Reviews Count</th>
+                                <th>Average Rating</th>
+                                <th>Rating Bar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ds in dest_stats %}
+                            <tr>
+                                <td class="fw-semibold">Destination #{{ ds.destination_id }}</td>
+                                <td><span class="badge bg-primary-subtle text-primary">{{ ds.cnt }} reviews</span></td>
+                                <td>
+                                    <span class="text-warning">
+                                        {% for _ in range(ds.avg_r|int) %}⭐{% endfor %}
+                                    </span>
+                                    <span class="fw-bold ms-1">{{ ds.avg_r }}</span><span class="text-muted small"> / 5</span>
+                                </td>
+                                <td style="min-width:150px;">
+                                    <div class="progress" style="height:8px; border-radius:4px;">
+                                        <div class="progress-bar bg-warning"
+                                             style="width:{{ (ds.avg_r / 5 * 100)|int }}%;"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center py-5 text-muted">No destination feedback data yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: CONTENT - REGIONS
+        ════════════════════════════════════ -->
+        <div id="tab-content_regions" style="display:none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h5><i class="bi bi-map-fill text-success"></i> Cultural Regions Management</h5>
+                    <span class="badge bg-success">{{ admin_regions|length }} Regions</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Region Name</th>
+                                <th>Slug</th>
+                                <th>Best Season</th>
+                                <th>Suggested Duration</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in admin_regions %}
+                            <tr>
+                                <td>
+                                    <img src="{{ r.image }}" alt="{{ r.name }}" style="width:50px; height:36px; object-fit:cover; border-radius:6px;"
+                                         onerror="this.src='/static/images/dhanaulti.jpg'">
+                                </td>
+                                <td class="fw-bold">{{ r.name }}</td>
+                                <td><code>{{ r.slug }}</code></td>
+                                <td class="small">{{ r.best_season }}</td>
+                                <td class="small">{{ r.suggested_days }}</td>
+                                <td>
+                                    {% if r.is_published %}
+                                    <span class="badge bg-success-subtle text-success">Published</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">Draft</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('region_detail', slug=r.slug) }}" target="_blank" class="btn btn-sm btn-outline-primary" title="View on site">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form action="{{ url_for('admin_toggle_content', content_type='regions', item_id=r.id) }}" method="POST">
+                                            <button class="btn btn-sm btn-outline-warning" title="Toggle Published State">
+                                                <i class="bi bi-toggle-on"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: CONTENT - FOODS
+        ════════════════════════════════════ -->
+        <div id="tab-content_foods" style="display:none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h5><i class="bi bi-egg-fried text-warning"></i> Traditional Dishes & Pahadi Food</h5>
+                    <span class="badge bg-warning text-dark">{{ admin_foods|length }} Dishes</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Dish Name</th>
+                                <th>Region</th>
+                                <th>Districts</th>
+                                <th>Dietary</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in admin_foods %}
+                            <tr>
+                                <td>
+                                    <img src="{{ f.image }}" alt="{{ f.name }}" style="width:50px; height:36px; object-fit:cover; border-radius:6px;"
+                                         onerror="this.src='/static/images/foods/kafuli.jpg'">
+                                </td>
+                                <td class="fw-bold">{{ f.name }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ f.region }}</span></td>
+                                <td class="small">{{ f.district }}</td>
+                                <td><span class="badge bg-success-subtle text-success">{{ f.dietary }}</span></td>
+                                <td>
+                                    {% if f.is_published %}
+                                    <span class="badge bg-success-subtle text-success">Published</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">Draft</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('food_detail', food_id=f.id) }}" target="_blank" class="btn btn-sm btn-outline-primary" title="View Dish">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form action="{{ url_for('admin_toggle_content', content_type='foods', item_id=f.id) }}" method="POST">
+                                            <button class="btn btn-sm btn-outline-warning" title="Toggle Published State">
+                                                <i class="bi bi-toggle-on"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: CONTENT - FESTIVALS
+        ════════════════════════════════════ -->
+        <div id="tab-content_festivals" style="display:none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h5><i class="bi bi-calendar-event-fill text-danger"></i> Festivals, Fairs & Living Traditions</h5>
+                    <span class="badge bg-danger">{{ admin_festivals|length }} Events</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Festival Name</th>
+                                <th>Location & Region</th>
+                                <th>Month</th>
+                                <th>Duration</th>
+                                <th>Date Confidence</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fest in admin_festivals %}
+                            <tr>
+                                <td>
+                                    <img src="{{ fest.image }}" alt="{{ fest.name }}" style="width:50px; height:36px; object-fit:cover; border-radius:6px;"
+                                         onerror="this.src='/static/images/festivals/kumbh_mela.jpg'">
+                                </td>
+                                <td class="fw-bold">{{ fest.name }}</td>
+                                <td class="small">{{ fest.location }} ({{ fest.region }})</td>
+                                <td><span class="badge bg-light text-dark border">{{ fest.month }}</span></td>
+                                <td class="small">{{ fest.duration }}</td>
+                                <td>
+                                    <span class="badge {{ 'badge-fixed' if fest.date_confidence == 'fixed' else 'badge-variable' if fest.date_confidence == 'variable' else 'badge-tba' }}">
+                                        {{ fest.date_confidence|capitalize }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if fest.is_published %}
+                                    <span class="badge bg-success-subtle text-success">Published</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">Draft</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('festival_detail', festival_id=fest.id) }}" target="_blank" class="btn btn-sm btn-outline-primary" title="View Event">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form action="{{ url_for('admin_toggle_content', content_type='festivals', item_id=fest.id) }}" method="POST">
+                                            <button class="btn btn-sm btn-outline-warning" title="Toggle Published State">
+                                                <i class="bi bi-toggle-on"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: CONTENT - WEDDINGS
+        ════════════════════════════════════ -->
+        <div id="tab-content_weddings" style="display:none;">
+            <div class="panel">
+                <div class="panel-header">
+                    <h5><i class="bi bi-hearts" style="color:#be185d;"></i> Himalayan Wedding Destinations</h5>
+                    <span class="badge" style="background:#be185d; color:white;">{{ admin_weddings|length }} Venues</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Destination Area</th>
+                                <th>Location & Maps</th>
+                                <th>Best Season</th>
+                                <th>Guest Capacity</th>
+                                <th>Budget Tier</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for w in admin_weddings %}
+                            <tr>
+                                <td>
+                                    <img src="{{ w.image }}" alt="{{ w.name }}" style="width:50px; height:36px; object-fit:cover; border-radius:6px;"
+                                         onerror="this.src='/static/images/weddings/triyuginarayan.jpg'">
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ w.name }}</div>
+                                    <small class="badge bg-light text-dark border">{{ w.district }}</small>
+                                </td>
+                                <td class="small" style="max-width: 220px;">
+                                    <div><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ w.location }}</div>
+                                    {% if w.map_url %}
+                                    <a href="{{ w.map_url }}" target="_blank" class="btn btn-sm btn-outline-success mt-1 py-0 px-2" style="font-size:0.75rem;">
+                                        <i class="bi bi-map"></i> Open Maps
+                                    </a>
+                                    {% endif %}
+                                </td>
+                                <td class="small">{{ w.best_season }}</td>
+                                <td class="small">{{ w.guest_capacity }}</td>
+                                <td class="small"><span class="badge bg-success-subtle text-success">{{ w.budget_range }}</span></td>
+                                <td>
+                                    {% if w.is_published %}
+                                    <span class="badge bg-success-subtle text-success">Published</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">Draft</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('wedding_detail', wedding_id=w.id) }}" target="_blank" class="btn btn-sm btn-outline-primary" title="View Destination">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form action="{{ url_for('admin_toggle_content', content_type='weddings', item_id=w.id) }}" method="POST">
+                                            <button class="btn btn-sm btn-outline-warning" title="Toggle Published State">
+                                                <i class="bi bi-toggle-on"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════
+             TAB: WEDDING BOOKINGS & INQUIRIES
+        ════════════════════════════════════ -->
+        <div id="tab-wedding_bookings" style="display:none;">
+            <div class="panel">
+                <div class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h5 class="mb-1"><i class="bi bi-calendar-heart-fill text-pink me-2"></i>Destination Wedding Bookings & Inquiries</h5>
+                        <small class="text-muted">Review, approve, and manage customer Himalayan wedding reservations & consultations</small>
+                    </div>
+                    <span class="badge" style="background:#be185d; color:white; font-size:0.85rem; padding: 6px 12px;">
+                        {{ admin_wedding_bookings|length }} Total Bookings ({{ stats.pending_wedding_bookings }} Pending)
+                    </span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ref #</th>
+                                <th>Client Details</th>
+                                <th>Wedding Venue & Location</th>
+                                <th>Event Date</th>
+                                <th>Guests</th>
+                                <th>Package & Budget</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if admin_wedding_bookings %}
+                                {% for b in admin_wedding_bookings %}
+                                <tr>
+                                    <td><span class="fw-bold text-secondary">#{{ b.id }}</span></td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ b.client_name }}</div>
+                                        <div class="small text-muted"><i class="bi bi-telephone text-success me-1"></i>{{ b.client_phone }}</div>
+                                        <div class="small text-muted"><i class="bi bi-envelope text-primary me-1"></i>{{ b.client_email }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" style="color:#0f5132;">{{ b.venue_name }}</div>
+                                        {% if b.notes %}
+                                        <small class="text-muted d-block text-truncate" style="max-width: 220px;" title="{{ b.notes }}">
+                                            <i class="bi bi-chat-left-text me-1"></i>{{ b.notes }}
+                                        </small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border px-2 py-1">
+                                            <i class="bi bi-calendar-event text-danger me-1"></i>{{ b.event_date }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary-subtle text-dark">
+                                            <i class="bi bi-people me-1"></i>{{ b.guest_count }} guests
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="small fw-semibold">{{ b.package_type }}</div>
+                                        <span class="badge bg-success-subtle text-success">{{ b.estimated_budget }}</span>
+                                    </td>
+                                    <td>
+                                        {% if b.status == 'Confirmed' %}
+                                        <span class="badge bg-success text-white px-2 py-1"><i class="bi bi-check-circle me-1"></i>Confirmed</span>
+                                        {% elif b.status == 'Under Review' %}
+                                        <span class="badge bg-primary text-white px-2 py-1"><i class="bi bi-hourglass-split me-1"></i>Under Review</span>
+                                        {% elif b.status == 'Declined' %}
+                                        <span class="badge bg-danger text-white px-2 py-1"><i class="bi bi-x-circle me-1"></i>Declined</span>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark px-2 py-1"><i class="bi bi-clock-fill me-1"></i>Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <form action="{{ url_for('admin_wedding_booking_status', booking_id=b.id) }}" method="POST" class="d-flex gap-1">
+                                                <select name="status" class="form-select form-select-sm" style="width: auto; font-size: 0.75rem;" onchange="this.form.submit()">
+                                                    <option value="Pending" {% if b.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                                    <option value="Confirmed" {% if b.status == 'Confirmed' %}selected{% endif %}>Confirm</option>
+                                                    <option value="Under Review" {% if b.status == 'Under Review' %}selected{% endif %}>Under Review</option>
+                                                    <option value="Declined" {% if b.status == 'Declined' %}selected{% endif %}>Decline</option>
+                                                </select>
+                                            </form>
+                                            <form action="{{ url_for('admin_delete_wedding_booking', booking_id=b.id) }}" method="POST" onsubmit="return confirm('Permanently delete booking #{{ b.id }}?')">
+                                                <button class="btn btn-sm btn-outline-danger" title="Delete Booking"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">
+                                        No wedding bookings registered yet.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /page-content -->
+</div><!-- /main-content -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const tabTitles = {
+        overview:          ['Live Analytics & Overview', 'Real-time session & data monitoring'],
+        users:             ['User Management', 'Manage, ban, promote, and reset passwords'],
+        feedbacks:         ['Reviews & Feedback', 'Moderate all traveler reviews'],
+        logs:              ['Recommendation Logs', 'Recent ML query history'],
+        ml:                ['ML Model Dashboard', 'Feedback-learning system status'],
+        destinations:      ['Destination Analytics', 'Per-destination rating breakdown'],
+        content_regions:   ['Cultural Regions', 'Browse and manage Garhwal, Kumaon & Jaunsar-Bawar content'],
+        content_foods:     ['Local Food & Cuisine', 'Manage traditional dishes and local food guides'],
+        content_festivals: ['Festivals & Events', 'Manage cultural fairs, temple festivals and dates'],
+        content_weddings:  ['Himalayan Wedding Destinations', 'Manage scenic destination wedding locations'],
+        wedding_bookings:  ['Wedding Bookings & Inquiries', 'Review and process customer destination wedding reservations'],
+    };
+
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+    function showTab(name) {
+        // Hide all tabs
+        document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+        // Show selected
+        const el = document.getElementById('tab-' + name);
+        if (el) el.style.display = 'block';
+
+        // Update title
+        const [title, sub] = tabTitles[name] || ['Dashboard', ''];
+        document.getElementById('page-title').textContent = title;
+
+        // Update active sidebar link
+        sidebarLinks.forEach(l => l.classList.remove('active'));
+        sidebarLinks.forEach(l => {
+            if (l.getAttribute('onclick') === `showTab('${name}')`) {
+                l.classList.add('active');
+            }
+        });
+
+        // Update window hash
+        window.location.hash = name;
+    }
+
+    // Auto-open hash tab on page load
+    window.addEventListener('DOMContentLoaded', () => {
+        if (window.location.hash) {
+            const h = window.location.hash.substring(1);
+            if (tabTitles[h]) showTab(h);
+        }
+    });
+
+    // Make sidebar links behave as buttons
+    sidebarLinks.forEach(l => {
+        if (l.getAttribute('onclick')) {
+            l.style.cursor = 'pointer';
+        }
+    });
+</script>
+</body>
+</html>

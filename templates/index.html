@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uttarakhand Tourism - Devbhoomi Travel Guide & Trip Planner</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 115px;
+        }
+        .km-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(15, 81, 50, 0.1);
+            color: #0f5132;
+            border: 1px solid rgba(15, 81, 50, 0.25);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .nutrition-chip {
+            display: inline-block;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 0.72rem;
+            color: #475569;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+        .health-tag-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            margin-bottom: 5px;
+        }
+        .simple-nutrient-text {
+            font-size: 0.76rem;
+            color: #334155;
+            background: #f1f5f9;
+            border-radius: 6px;
+            padding: 4px 8px;
+            line-height: 1.35;
+        }
+        .altitude-badge {
+            background: rgba(14, 116, 144, 0.12);
+            color: #0e7490;
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+        }
+        .category-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 600;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        /* Sticky category bar under navbar */
+        .sticky-category-bar {
+            position: sticky;
+            top: 56px;
+            z-index: 1015;
+            background: rgba(10, 31, 20, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 7px 0;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .sticky-category-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .cat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin-right: 5px;
+        }
+        .cat-pill:hover {
+            background: #ffc107;
+            color: #0f2d1c;
+            border-color: #ffc107;
+            font-weight: 600;
+        }
+        /* Floating quick category navigator */
+        .floating-category-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1040;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+        .floating-pill-jump {
+            background: #0f5132;
+            color: white;
+            border: 1px solid #ffc107;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s;
+        }
+        .floating-pill-jump:hover {
+            background: #157347;
+            color: #ffc107;
+            transform: translateY(-2px);
+        }
+        .card-custom-img {
+            height: 190px;
+            object-fit: cover;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand d-flex align-items-center me-3" href="{{ url_for('index') }}">
+                <span class="me-2">🏔️</span> Uttarakhand Explorer
+            </a>
+
+            <!-- SEARCH BAR IN NAVBAR (FIXED NO-WRAP LAYOUT) -->
+            <form action="{{ url_for('search') }}" method="GET" class="d-none d-md-flex" style="width: 250px; flex-shrink: 0;">
+                <div class="input-group input-group-sm flex-nowrap" style="width: 100%;">
+                    <input type="text" name="q" class="form-control" placeholder="Search places..." required style="min-width: 140px;">
+                    <button class="btn btn-success" type="submit" style="flex-shrink: 0;"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item"><a class="nav-link active" href="{{ url_for('index') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#recommendation">Plan Trip (ML)</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-compass me-1"></i> Explore Categories
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="#chardham">🕉️ Char Dham Circuit</a></li>
+                            <li><a class="dropdown-item" href="#temples">🛕 Sacred Temples</a></li>
+                            <li><a class="dropdown-item" href="#adventure-routes">🏍️ Bikers & 4x4 Off-Road</a></li>
+                            <li><a class="dropdown-item" href="#wildlife-zoos">🐅 Wildlife & Zoos</a></li>
+                            <li><a class="dropdown-item" href="#stadiums">🏏 Cricket & Stadiums</a></li>
+                            <li><a class="dropdown-item" href="#regions">🏔️ Cultural Regions</a></li>
+                            <li><a class="dropdown-item" href="#food">🍛 Food & Nutrition</a></li>
+                            <li><a class="dropdown-item" href="#festivals">🎊 Festivals & Yatras</a></li>
+                            <li><a class="dropdown-item" href="#weddings">💍 Wedding Destinations</a></li>
+                        </ul>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link text-primary fw-bold" href="{{ url_for('admin') }}">
+                                <i class="bi bi-speedometer2"></i> Admin
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <span class="navbar-text me-2 small text-muted">Hi, {{ current_user.username }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-danger btn-sm" href="{{ url_for('logout') }}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-outline-success btn-sm" href="{{ url_for('login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-success btn-sm" href="{{ url_for('register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- STICKY CATEGORY QUICK-NAV BAR (STAYS VISIBLE AT ALL TIMES AS YOU SCROLL) -->
+    <div class="sticky-category-bar shadow-sm">
+        <div class="container d-flex align-items-center">
+            <span class="text-warning small fw-bold me-2 d-none d-lg-inline-block"><i class="bi bi-pin-angle-fill"></i> Jump:</span>
+            <div class="d-flex align-items-center flex-nowrap overflow-auto py-1">
+                <a href="#recommendation" class="cat-pill"><i class="bi bi-cpu"></i> Plan Trip</a>
+                <a href="#featured-destinations" class="cat-pill"><i class="bi bi-gem"></i> Top Places</a>
+                <a href="#chardham" class="cat-pill">🕉️ Char Dham</a>
+                <a href="#temples" class="cat-pill">🛕 Temples</a>
+                <a href="#adventure-routes" class="cat-pill">🏍️ Off-Road & Bikers</a>
+                <a href="#wildlife-zoos" class="cat-pill">🐅 Wildlife & Zoos</a>
+                <a href="#stadiums" class="cat-pill">🏏 Stadiums</a>
+                <a href="#regions" class="cat-pill">🏔️ Regions</a>
+                <a href="#food" class="cat-pill">🍛 Food & Nutrition</a>
+                <a href="#festivals" class="cat-pill">🎊 Festivals & Yatras</a>
+                <a href="#weddings" class="cat-pill">💍 Weddings (Tirju Kinare)</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section text-white text-center d-flex align-items-center">
+        <div class="container hero-content">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
+                Devbhoomi Uttarakhand Tourism Guide
+            </span>
+            <h1 class="display-3 fw-bold hero-title">
+                Explore The Sacred Himalayas
+            </h1>
+            <p class="lead hero-subtitle mx-auto">
+                Char Dham Shrines · Ancient Temples · High-Altitude Zoos · Off-Road Expeditions · Cricket Stadiums · Authentic Mountain Cuisine
+            </p>
+            <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+                <a href="#recommendation" class="btn btn-warning btn-lg fw-bold px-4 rounded-pill shadow">
+                    <i class="bi bi-cpu me-2"></i> Plan Trip with ML
+                </a>
+                <a href="#chardham" class="btn btn-outline-light btn-lg px-4 rounded-pill">
+                    <i class="bi bi-flower1 me-2"></i> Char Dham & Temples
+                </a>
+                <a href="#food" class="btn btn-outline-warning btn-lg px-4 rounded-pill">
+                    <i class="bi bi-egg-fried me-2"></i> Food & Nutrition
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ML TRIP PLANNER / RECOMMENDATION FORM -->
+    <section class="container my-5" id="recommendation">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="form-card">
+                    <div class="text-center mb-4">
+                        <span class="text-uppercase text-success fw-bold tracking-wide" style="letter-spacing: 1px; font-size: 0.85rem;">
+                            AI / ML Integrated Travel Planner
+                        </span>
+                        <h2 class="fw-bold mt-1">Plan Your Custom Uttarakhand Itinerary</h2>
+                        <p class="text-muted">Personalized recommendation blending machine learning, exact KM distances, sacred temples, off-roading, and nutrition-grounded food spots.</p>
+                    </div>
+
+                    <form action="{{ url_for('recommend') }}" method="POST">
+                        <div class="row g-4">
+                            <!-- Budget -->
+                            <div class="col-md-4">
+                                <label for="budget" class="form-label">
+                                    <i class="bi bi-wallet2 text-success"></i> Trip Budget (INR)
+                                </label>
+                                <select class="form-select" id="budget" name="budget" required>
+                                    <option value="5000">Economy (Under ₹5,000)</option>
+                                    <option value="7500" selected>Standard (₹5,000 – ₹8,000)</option>
+                                    <option value="10000">Comfort (₹8,000 – ₹12,000)</option>
+                                    <option value="15000">Premium (₹12,000 – ₹20,000+)</option>
+                                </select>
+                            </div>
+
+                            <!-- Duration -->
+                            <div class="col-md-4">
+                                <label for="days" class="form-label">
+                                    <i class="bi bi-calendar-event text-success"></i> Trip Duration (Days)
+                                </label>
+                                <select class="form-select" id="days" name="days" required>
+                                    <option value="2">2 Days (Weekend Trip)</option>
+                                    <option value="3" selected>3 Days (Short Holiday)</option>
+                                    <option value="4">4 Days (Exploration)</option>
+                                    <option value="6">5–7 Days (Grand Circuit)</option>
+                                </select>
+                            </div>
+
+                            <!-- Preferred Region -->
+                            <div class="col-md-4">
+                                <label for="region_pref" class="form-label">
+                                    <i class="bi bi-geo-alt-fill text-success"></i> Cultural Region
+                                </label>
+                                <select class="form-select" id="region_pref" name="region_pref">
+                                    <option value="all" selected>All Uttarakhand (Comprehensive)</option>
+                                    <option value="garhwal">Garhwal (Char Dham, High Peaks & Rafting)</option>
+                                    <option value="kumaon">Kumaon (Lakes, Temples & Pine Ridges)</option>
+                                    <option value="jaunsar-bawar">Jaunsar-Bawar (Tribal Heritage & Chakrata)</option>
+                                </select>
+                            </div>
+
+                            <!-- Specialized Trip Focus -->
+                            <div class="col-md-6">
+                                <label for="trip_focus" class="form-label">
+                                    <i class="bi bi-stars text-success"></i> Specialized Trip Focus
+                                </label>
+                                <select class="form-select" id="trip_focus" name="trip_focus">
+                                    <option value="all" selected>All-Round Himalayan Experience</option>
+                                    <option value="chardham">Char Dham Yatra & Holy River Origins</option>
+                                    <option value="temples">Sacred Temples (Tungnath, Golu Devta, Kainchi Dham, etc.)</option>
+                                    <option value="biking">Bikers Tour & Mountain Highway Rides</option>
+                                    <option value="offroad">4x4 Extreme Off-Roading (Mana Pass, Niti Valley)</option>
+                                    <option value="wildlife">Wildlife Safaris (Corbett, Rajaji & High Altitude Zoos)</option>
+                                    <option value="sports">Cricket Stadiums & High-Altitude Sports</option>
+                                    <option value="culture_food">Culinary Trail & Regional Culture (Garhwal/Kumaon)</option>
+                                </select>
+                            </div>
+
+                            <!-- Dietary / Food Preference -->
+                            <div class="col-md-6">
+                                <label for="dietary_pref" class="form-label">
+                                    <i class="bi bi-cup-hot-fill text-success"></i> Culinary & Dietary Profile
+                                </label>
+                                <select class="form-select" id="dietary_pref" name="dietary_pref">
+                                    <option value="all" selected>Authentic Mountain Cuisine (All Varieties)</option>
+                                    <option value="diabetic_friendly">Diabetic-Friendly / Low Sugar (Gahat, Bhatt, Kafuli)</option>
+                                    <option value="high_protein">High-Protein Himalayan Lentils (Phaanu, Chainsoo, Bhatt)</option>
+                                    <option value="sweets">Traditional Sweets (Bal Mithai, Singori, Arsa)</option>
+                                </select>
+                            </div>
+
+                            <!-- Travel Group Type -->
+                            <div class="col-md-4">
+                                <label for="travelType" class="form-label">
+                                    <i class="bi bi-people text-success"></i> Travel Group
+                                </label>
+                                <select class="form-select" id="travelType" name="travelType" required>
+                                    <option value="solo" selected>Solo Traveler / Biker</option>
+                                    <option value="couple">Couple / Honeymoon</option>
+                                    <option value="friends">Group of Friends / Riders</option>
+                                    <option value="family">Family Pilgrimage / Vacation</option>
+                                    <option value="wedding">Destination Wedding (e.g. Tirju Kinare)</option>
+                                </select>
+                            </div>
+
+                            <!-- Planned Travel Season -->
+                            <div class="col-md-4">
+                                <label for="season" class="form-label">
+                                    <i class="bi bi-cloud-sun text-success"></i> Planned Travel Season
+                                </label>
+                                <select class="form-select" id="season" name="season" required>
+                                    <option value="summer" selected>Summer (April - June)</option>
+                                    <option value="monsoon">Monsoon (July - August)</option>
+                                    <option value="autumn">Autumn (September - November)</option>
+                                    <option value="winter">Winter (December - March)</option>
+                                    <option value="spring">Spring (February - March)</option>
+                                </select>
+                            </div>
+
+                            <!-- Primary Travel Interest -->
+                            <div class="col-md-4">
+                                <label for="interest" class="form-label">
+                                    <i class="bi bi-heart text-success"></i> Primary Interest
+                                </label>
+                                <select class="form-select" id="interest" name="interest" required>
+                                    <option value="nature" selected>🌲 Nature, Lakes & Alpine Meadows</option>
+                                    <option value="adventure">🧗 Adventure, Biking & 4x4 Off-Road</option>
+                                    <option value="religious">🛕 Holy Temples & Char Dham</option>
+                                    <option value="wildlife">🐅 Wildlife Safaris & Mountain Zoos</option>
+                                    <option value="snow">❄️ Snow Slopes, Skiing & Winter Treks</option>
+                                    <option value="peace">🧘 Peace, Meditation & Solitude</option>
+                                    <option value="sports">🏏 Stadiums & Sports Arenas</option>
+                                    <option value="food">🍛 Food, Millets & Nutrition</option>
+                                </select>
+                            </div>
+
+                            <!-- Preference Sliders -->
+                            <div class="col-md-4">
+                                <div class="range-wrap">
+                                    <div class="range-label-row">
+                                        <span>🌲 Nature Preference</span>
+                                        <span id="natureVal">4 / 5</span>
+                                    </div>
+                                    <input type="range" class="form-range" id="nature" name="nature" min="1" max="5" value="4" oninput="document.getElementById('natureVal').innerText = this.value + ' / 5'">
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="range-wrap">
+                                    <div class="range-label-row">
+                                        <span>🧗 Adventure Preference</span>
+                                        <span id="advVal">4 / 5</span>
+                                    </div>
+                                    <input type="range" class="form-range" id="adventure" name="adventure" min="1" max="5" value="4" oninput="document.getElementById('advVal').innerText = this.value + ' / 5'">
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="range-wrap">
+                                    <div class="range-label-row">
+                                        <span>❄️ Snow Preference</span>
+                                        <span id="snowVal">2 / 5</span>
+                                    </div>
+                                    <input type="range" class="form-range" id="snow" name="snow" min="1" max="5" value="2" oninput="document.getElementById('snowVal').innerText = this.value + ' / 5'">
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="col-12 text-center mt-3">
+                                <button type="submit" class="btn btn-recommend w-100 py-3 shadow fw-bold fs-5">
+                                    <i class="bi bi-lightning-charge-fill me-2"></i> Generate Smart ML Trip Plan (With Distances & Routes)
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TOP FEATURED DESTINATIONS (NO DUPLICATES) -->
+    <section class="container my-5 py-4" id="featured-destinations">
+        <div class="text-center mb-5">
+            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold">Iconic Gems</span>
+            <h2 class="fw-bold mt-2">Top Uttarakhand Destinations</h2>
+            <p class="text-muted">Explore handpicked Himalayan destinations with accurate distances in KM from transit hubs.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for dest in featured_dests %}
+            <div class="col-lg-3 col-md-6">
+                <div class="destination-card h-100">
+                    <div class="card-img-wrap">
+                        <img src="{{ dest.image }}" alt="{{ dest.name }}" class="card-custom-img" onerror="this.src='/static/images/destinations/lansdowne.jpg'">
+                        <div class="rank-badge">{{ dest.district }}</div>
+                    </div>
+                    <div class="card-body-custom">
+                        <h4 class="card-title fs-5 mb-1">{{ dest.name }}</h4>
+                        <div class="mb-2">
+                            <span class="km-badge"><i class="bi bi-signpost-2-fill text-danger"></i> {{ dest.distance_km }}</span>
+                        </div>
+                        <p class="text-muted small mb-3 flex-grow-1">{{ dest.description[:110] }}…</p>
+                        <a href="{{ url_for('details', dest_id=dest.id) }}" class="btn btn-outline-success btn-sm w-100 mt-auto">View Full Itinerary →</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- CHAR DHAM YATRA CIRCUIT -->
+    <section class="py-5 my-4" style="background: linear-gradient(135deg, #0f2d1c 0%, #051d12 100%); color: white;" id="chardham">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge px-3 py-2 rounded-pill fw-bold text-dark" style="background:#ffc107;">
+                    🕉️ Sacred Himalayan Pilgrimage
+                </span>
+                <h2 class="fw-bold mt-2 text-white">The Holy Char Dham Yatra</h2>
+                <p class="text-white-50 max-w-700 mx-auto">
+                    The supreme pilgrimage circuit in Sanatana Dharma: Yamunotri, Gangotri, Kedarnath, and Badrinath. Listed with altitude, exact distance in KM, and route access.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                {% for cd in homepage_chardham %}
+                <div class="col-lg-3 col-md-6">
+                    <div class="card h-100 border-0 shadow-lg" style="background:#133824; border-radius:16px; overflow:hidden;">
+                        <div style="position:relative; height:180px;">
+                            <img src="{{ cd.image }}" alt="{{ cd.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/chardham/kedarnath.jpg'">
+                            <span style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.7); color:#ffc107; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:bold;">
+                                {{ cd.opening_months.split('(')[0] }}
+                            </span>
+                        </div>
+                        <div class="card-body p-3 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h5 class="fw-bold text-white mb-0">{{ cd.name }}</h5>
+                                <span class="badge bg-warning text-dark">{{ cd.altitude.split(' ')[0] }}</span>
+                            </div>
+                            <div class="small text-warning mb-2"><i class="bi bi-star-fill me-1"></i>{{ cd.deity }}</div>
+                            <div class="mb-2">
+                                <span class="badge bg-dark text-white-50 border border-secondary text-wrap text-start" style="font-size:0.75rem;">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ cd.distance_km }}
+                                </span>
+                            </div>
+                            <p class="small text-white-50 flex-grow-1 mb-3">{{ cd.significance[:120] }}…</p>
+                            <a href="{{ cd.map_url }}" target="_blank" class="btn btn-warning btn-sm w-100 fw-bold mt-auto text-dark">
+                                <i class="bi bi-geo-alt-fill me-1"></i> Google Maps Route & Info
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- SACRED TEMPLES & SHRINES -->
+    <section class="container my-5 py-4" id="temples">
+        <div class="text-center mb-5">
+            <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill fw-semibold">
+                Divine Architecture & Heritage
+            </span>
+            <h2 class="fw-bold mt-2">Sacred Temples of Devbhoomi</h2>
+            <p class="text-muted max-w-700 mx-auto">
+                From Tungnath (highest Shiva shrine on Earth) and Chitai Golu Devta (God of Justice) to Kainchi Dham, Maa Naina Devi, and holy river confluences (Sangams).
+            </p>
+        </div>
+
+        <div class="row g-4">
+            {% for temple in homepage_temples %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border rounded-4 shadow-sm overflow-hidden">
+                    <div style="position:relative; height:180px;">
+                        <img src="{{ temple.image }}" alt="{{ temple.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/temples/tungnath.jpg'">
+                        <span style="position:absolute; bottom:10px; left:10px; background:rgba(0,0,0,0.75); color:white; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:600;">
+                            <i class="bi bi-compass"></i> {{ temple.district }}
+                        </span>
+                    </div>
+                    <div class="card-body p-3 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="fw-bold mb-0 fs-6">{{ temple.name }}</h5>
+                            <span class="altitude-badge">{{ temple.altitude.split(' ')[0] }}</span>
+                        </div>
+                        <div class="small text-success fw-semibold mb-2"><i class="bi bi-patch-check-fill me-1"></i>{{ temple.deity }}</div>
+                        <div class="mb-2">
+                            <span class="km-badge text-wrap text-start">
+                                <i class="bi bi-signpost-2-fill text-danger me-1"></i>{{ temple.distance_km }}
+                            </span>
+                        </div>
+                        <p class="text-muted small flex-grow-1 mb-3">{{ temple.significance[:125] }}…</p>
+                        <a href="{{ temple.map_url }}" target="_blank" class="btn btn-outline-success btn-sm w-100 fw-semibold mt-auto">
+                            <i class="bi bi-geo-alt-fill me-1"></i> Open Location on Google Maps
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ADVENTURE, BIKERS, CARS & 4X4 OFF-ROADING -->
+    <section class="py-5 my-4" style="background:#f1f5f9;" id="adventure-routes">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill fw-semibold">
+                    Expeditions & Motorbiking
+                </span>
+                <h2 class="fw-bold mt-2">Bikers, Cars & 4x4 Off-Roading Circuits</h2>
+                <p class="text-muted max-w-700 mx-auto">
+                    Conquer the world's highest motorable pass at Mana Pass (5,632m), the trans-Himalayan Niti Valley, Sir George Everest cliff drives, and high alpine snow treks.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                {% for adv in homepage_adventures %}
+                <div class="col-lg-3 col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                        <div style="position:relative; height:170px;">
+                            <img src="{{ adv.image }}" alt="{{ adv.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/adventure/mana_pass_4x4.jpg'">
+                            <span class="category-pill" style="position:absolute; top:10px; left:10px;">{{ adv.route_type }}</span>
+                            <span class="badge bg-danger" style="position:absolute; bottom:10px; right:10px;">{{ adv.difficulty.split(' ')[0] }}</span>
+                        </div>
+                        <div class="card-body p-3 d-flex flex-column">
+                            <h5 class="fw-bold fs-6 mb-1">{{ adv.name }}</h5>
+                            <div class="small text-muted mb-2"><i class="bi bi-flag-fill text-danger me-1"></i>Summit: {{ adv.highest_point.split('(')[0] }}</div>
+                            <div class="mb-2">
+                                <span class="km-badge text-wrap text-start">
+                                    <i class="bi bi-speedometer2 text-danger me-1"></i>{{ adv.distance_km }}
+                                </span>
+                            </div>
+                            <p class="text-muted small flex-grow-1 mb-2">{{ adv.highlights[:110] }}…</p>
+                            <a href="{{ adv.map_url }}" target="_blank" class="btn btn-outline-dark btn-sm w-100 fw-semibold mt-auto">
+                                <i class="bi bi-map-fill me-1"></i> Route Map & GPS
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- WILDLIFE RESERVES, ZOOS & MUSEUMS -->
+    <section class="container my-5 py-4" id="wildlife-zoos">
+        <div class="text-center mb-5">
+            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold">
+                Fauna, Zoos & National Parks
+            </span>
+            <h2 class="fw-bold mt-2">Wildlife Reserves, Zoos & Museums</h2>
+            <p class="text-muted max-w-700 mx-auto">
+                Encounter Royal Bengal Tigers in Jim Corbett, wild Asian elephants in Rajaji, rare snow leopards in Pt. G.B. Pant High-Altitude Zoo, and heritage forestry museums in Dehradun.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            {% for item in homepage_wildlife %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border rounded-4 shadow-sm overflow-hidden">
+                    <div style="position:relative; height:180px;">
+                        <img src="{{ item.image }}" alt="{{ item.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/wildlife/corbett_park.jpg'">
+                        <span class="badge bg-success" style="position:absolute; top:10px; right:10px;">{{ item.category }}</span>
+                    </div>
+                    <div class="card-body p-3 d-flex flex-column">
+                        <h5 class="fw-bold fs-6 mb-1">{{ item.name }}</h5>
+                        <div class="small text-muted mb-2"><i class="bi bi-clock-history text-success me-1"></i>{{ item.timings.split('|')[0] }}</div>
+                        <div class="mb-2">
+                            <span class="km-badge text-wrap text-start">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ item.distance_km }}
+                            </span>
+                        </div>
+                        <p class="text-muted small flex-grow-1 mb-2"><strong>Fauna:</strong> {{ item.fauna_flora[:100] }}…</p>
+                        <a href="{{ item.map_url }}" target="_blank" class="btn btn-outline-success btn-sm w-100 fw-semibold mt-auto">
+                            <i class="bi bi-ticket-perforated me-1"></i> View Safari Location
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- CRICKET & SPORTS STADIUMS -->
+    <section class="py-5 my-4" style="background:#0f172a; color:white;" id="stadiums">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge px-3 py-2 rounded-pill fw-bold text-white bg-primary">
+                    🏏 Sports & Arenas
+                </span>
+                <h2 class="fw-bold mt-2 text-white">Cricket & High-Altitude Stadiums</h2>
+                <p class="text-white-50 max-w-700 mx-auto">
+                    World-class international cricket venues and India's highest altitude sports grounds overlooking Himalayan snow ridges.
+                </p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                {% for stadium in homepage_stadiums %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100 border-0 rounded-4 shadow-lg overflow-hidden" style="background:#1e293b;">
+                        <div style="position:relative; height:180px;">
+                            <img src="{{ stadium.image }}" alt="{{ stadium.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/stadiums/rajiv_gandhi_stadium.jpg'">
+                            <span class="badge bg-primary" style="position:absolute; top:10px; right:10px;">Capacity: {{ stadium.capacity }}</span>
+                        </div>
+                        <div class="card-body p-3 d-flex flex-column">
+                            <h5 class="fw-bold text-white fs-6 mb-1">{{ stadium.name }}</h5>
+                            <div class="small text-info mb-2"><i class="bi bi-trophy-fill me-1"></i>{{ stadium.sport_type }}</div>
+                            <div class="mb-2">
+                                <span class="badge bg-dark text-white-50 border border-secondary text-wrap text-start" style="font-size:0.75rem;">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ stadium.distance_km }}
+                                </span>
+                            </div>
+                            <p class="small text-white-50 flex-grow-1 mb-3">{{ stadium.description[:120] }}…</p>
+                            <a href="{{ stadium.map_url }}" target="_blank" class="btn btn-outline-info btn-sm w-100 fw-bold mt-auto">
+                                <i class="bi bi-geo-alt-fill me-1"></i> Google Maps Stadium Pin
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- REGIONAL CULTURES SECTION -->
+    <section class="container-fluid px-0 my-5 py-4" id="regions">
+        <div class="container mb-4">
+            <div class="text-center">
+                <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold">Cultural Regions</span>
+                <h2 class="fw-bold mt-2">One State, Three Unique Worlds</h2>
+                <p class="text-muted">Explore Garhwal, Kumaon & Jaunsar-Bawar — distinct dialects, architecture, folk traditions and history.</p>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row g-4">
+                <!-- Garhwal -->
+                <div class="col-lg-4">
+                    <div class="region-card" style="background-image: linear-gradient(rgba(5,29,18,0.55), rgba(7,36,23,0.82)), url('https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Kedarnath_temple_in_uttarakhand.jpg/1280px-Kedarnath_temple_in_uttarakhand.jpg');">
+                        <div class="region-card-body">
+                            <span class="region-badge">Garhwal</span>
+                            <h3 class="region-title">Land of Gods</h3>
+                            <p class="region-subtitle">Char Dham · Rishikesh · Auli · Valley of Flowers</p>
+                            <p class="region-desc">Home to the sacred Char Dham pilgrimage sites alongside dramatic mountain treks, alpine meadows, and the yoga capital of the world.</p>
+                            <div class="region-highlights">
+                                <span><i class="bi bi-geo-alt-fill"></i> Kedarnath</span>
+                                <span><i class="bi bi-geo-alt-fill"></i> Auli Skiing</span>
+                                <span><i class="bi bi-geo-alt-fill"></i> Valley of Flowers</span>
+                            </div>
+                            <a href="{{ url_for('region_detail', slug='garhwal') }}" class="btn btn-light btn-sm fw-semibold mt-3">
+                                Explore Garhwal <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Kumaon -->
+                <div class="col-lg-4">
+                    <div class="region-card" style="background-image: linear-gradient(rgba(5,29,18,0.55), rgba(7,36,23,0.82)), url('https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Naini_lake.jpg/1280px-Naini_lake.jpg');">
+                        <div class="region-card-body">
+                            <span class="region-badge" style="background:rgba(26,107,60,0.9);">Kumaon</span>
+                            <h3 class="region-title">Lakes & Kumaoni Heritage</h3>
+                            <p class="region-subtitle">Nainital · Almora · Munsiyari · Jageshwar</p>
+                            <p class="region-desc">Celebrated for emerald lakes, forested ridges, Kumaoni Holi, Aipan folk art, and the living cultural traditions of Almora.</p>
+                            <div class="region-highlights">
+                                <span><i class="bi bi-geo-alt-fill"></i> Naini Lake</span>
+                                <span><i class="bi bi-geo-alt-fill"></i> Jageshwar</span>
+                                <span><i class="bi bi-geo-alt-fill"></i> Munsiyari</span>
+                            </div>
+                            <a href="{{ url_for('region_detail', slug='kumaon') }}" class="btn btn-light btn-sm fw-semibold mt-3">
+                                Explore Kumaon <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Jaunsar-Bawar -->
+                <div class="col-lg-4">
+                    <div class="region-card" style="background-image: linear-gradient(rgba(5,29,18,0.55), rgba(7,36,23,0.82)), url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=85');">
+                        <div class="region-card-body">
+                            <span class="region-badge" style="background:rgba(74,124,89,0.9);">Jaunsar-Bawar</span>
+                            <h3 class="region-title">Ancient Tribal Heritage</h3>
+                            <p class="region-subtitle">Chakrata · Tiger Falls · Kanasar Forest</p>
+                            <p class="region-desc">One of Uttarakhand's most culturally distinct tribal regions, with Jaunsari folk traditions, multi-storey wooden kothi houses, and Mahasu Devta traditions.</p>
+                            <div class="region-highlights">
+                                <span><i class="bi bi-geo-alt-fill"></i> Chakrata</span>
+                                <span><i class="bi bi-geo-alt-fill"></i> Tiger Falls</span>
+                                <span><i class="bi bi-geo-alt-fill"></i> Kanasar</span>
+                            </div>
+                            <a href="{{ url_for('region_detail', slug='jaunsar-bawar') }}" class="btn btn-light btn-sm fw-semibold mt-3">
+                                Explore Jaunsar-Bawar <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TASTE OF UTTARAKHAND (ALL 16 UNIQUE FOODS WITH SIMPLE NUTRIENT VALUES & EATERIES) -->
+    <section class="container my-5 py-4" id="food">
+        <div class="text-center mb-5">
+            <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill fw-semibold">
+                Nutritious Mountain Cuisine
+            </span>
+            <h2 class="fw-bold mt-2">Taste of Devbhoomi: Food, Simple Nutrition & Eateries</h2>
+            <p class="text-muted max-w-700 mx-auto">
+                Discover authentic Garhwali & Kumaoni superfoods with simple, easy-to-understand nutrition summaries, clear health badges, and direct Google Maps links to genuine local eateries!
+            </p>
+        </div>
+
+        <div class="row g-4" id="food-cards-row">
+            {% for dish in homepage_foods %}
+            <div class="col-lg-3 col-md-6 col-sm-6">
+                <div class="food-card h-100 border rounded-4 shadow-sm p-0 overflow-hidden d-flex flex-column bg-white">
+                    <div class="food-card-img" style="height: 175px; position:relative;">
+                        <img src="{{ dish.image }}" alt="{{ dish.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/destinations/lansdowne.jpg'">
+                        <span class="food-region-badge">{{ dish.region }}</span>
+                    </div>
+                    <div class="food-card-body p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="food-name fw-bold mb-0 fs-6">{{ dish.name }}</h5>
+                            <span class="badge bg-success-subtle text-success">{{ dish.dietary }}</span>
+                        </div>
+
+                        <!-- Health & Nutrition Tag -->
+                        {% if dish.health_tag %}
+                        <div>
+                            <span class="health-tag-badge">{{ dish.health_tag }}</span>
+                        </div>
+                        {% endif %}
+
+                        <!-- Simple Nutrient Value (Easy to Understand) -->
+                        {% if dish.simple_nutrition %}
+                        <div class="mb-2">
+                            <div class="simple-nutrient-text">
+                                <i class="bi bi-heart-pulse-fill text-danger me-1"></i>{{ dish.simple_nutrition }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Distance in KM -->
+                        <div class="mb-2">
+                            <span class="km-badge text-wrap text-start">
+                                <i class="bi bi-signpost-2-fill text-danger me-1"></i>{{ dish.distance_km }}
+                            </span>
+                        </div>
+
+                        <p class="food-desc small text-muted flex-grow-1 mb-2">{{ dish.description[:85] }}…</p>
+
+                        <!-- Google Maps Eatery Link -->
+                        {% if dish.destination_link %}
+                        <a href="{{ dish.destination_link }}" target="_blank" class="btn btn-sm btn-outline-warning text-dark fw-bold w-100 mb-2">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ dish.eatery_name[:24] }} (Map)
+                        </a>
+                        {% endif %}
+
+                        <a href="{{ url_for('food_detail', food_id=dish.id) }}" class="btn btn-sm btn-success w-100 fw-semibold">
+                            Full Recipe & Nutrition →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{{ url_for('food') }}" class="btn btn-warning px-5 py-2 fw-bold rounded-pill text-dark shadow-sm">
+                <i class="bi bi-grid-3x3-gap-fill me-2"></i>Explore All 16 Traditional Mountain Dishes & Nutrition Guide
+            </a>
+        </div>
+    </section>
+
+    <!-- FESTIVALS & YATRAS SECTION -->
+    <section class="py-5 my-4" style="background: linear-gradient(135deg, #0a1f14 0%, #0f2d1c 100%);" id="festivals">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background:rgba(245,158,11,0.2);color:#f59e0b;">Living Traditions & Yatras</span>
+                <h2 class="fw-bold mt-2 text-white">Festivals, Yatras & Sacred Fairs</h2>
+                <p style="color:rgba(255,255,255,0.65);">From the 280-km Nanda Devi Raj Jat Yatra and Kumbh Mela to Harela, Uttarayani, and Phool Dei.</p>
+            </div>
+            <div class="row g-4">
+                {% for fest in homepage_festivals %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="festival-card h-100">
+                        <div class="festival-img-wrap">
+                            <img src="{{ fest.image }}" alt="{{ fest.name }}" loading="lazy" onerror="this.src='/static/images/festivals/kumbh_mela.jpg'">
+                            <span class="festival-confidence-badge {{ 'badge-fixed' if fest.date_confidence == 'fixed' else 'badge-variable' if fest.date_confidence == 'variable' else 'badge-tba' }}">
+                                {% if fest.date_confidence == 'fixed' %}📅 Fixed Date{% elif fest.date_confidence == 'variable' %}🗓️ Variable Date{% else %}📢 TBA{% endif %}
+                            </span>
+                        </div>
+                        <div class="festival-body d-flex flex-column">
+                            <h5 class="festival-name">{{ fest.name }}</h5>
+                            <p class="festival-location"><i class="bi bi-geo-alt-fill text-warning"></i> {{ fest.location }} · {{ fest.month }}</p>
+                            <p class="festival-desc flex-grow-1">{{ fest.description[:115] }}…</p>
+                            <a href="{{ url_for('festival_detail', festival_id=fest.id) }}" class="btn btn-sm btn-outline-light w-100 fw-semibold mt-auto">
+                                Explore Festival & Plan Visit <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="text-center mt-5">
+                <a href="{{ url_for('festivals') }}" class="btn btn-outline-light px-5 py-2 fw-bold rounded-pill">
+                    <i class="bi bi-calendar-event me-2"></i>View All Festivals & Events
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- WEDDING DESTINATIONS (FEATURING TRIYUGINARAYAN / TIRJU KINARE) -->
+    <section class="container my-5 py-4" id="weddings">
+        <div class="text-center mb-5">
+            <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background:#fdf2f8;color:#9d174d;">💍 Wedding Destinations</span>
+            <h2 class="fw-bold mt-2">Say 'I Do' at Tirju Kinare & Mountain Venues</h2>
+            <p class="text-muted">Take your holy pheras around the eternal celestial fire of Triyuginarayan Temple where Lord Shiva & Parvati married, or at riverfront Ganga lawns and luxury cliffside resorts.</p>
+        </div>
+        <div class="row g-4">
+            {% for venue in homepage_weddings %}
+            <div class="col-lg-4 col-md-6">
+                <div class="wedding-card h-100">
+                    <div class="wedding-img-wrap">
+                        <img src="{{ venue.image }}" alt="{{ venue.name }}" loading="lazy" onerror="this.src='/static/images/weddings/triyuginarayan.jpg'">
+                        <span class="wedding-district-badge"><i class="bi bi-geo-alt-fill"></i> {{ venue.district }}</span>
+                    </div>
+                    <div class="wedding-body d-flex flex-column">
+                        <h5 class="wedding-name">{{ venue.name }}</h5>
+
+                        <!-- Exact Location & Transit Distance -->
+                        <div class="mb-2">
+                            <span class="badge bg-light text-dark border text-wrap text-start" style="font-size:0.75rem;">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ venue.location }}
+                            </span>
+                        </div>
+                        {% if venue.distance_km %}
+                        <div class="mb-2">
+                            <span class="badge bg-secondary-subtle text-dark border text-wrap text-start" style="font-size:0.72rem;">
+                                <i class="bi bi-signpost-2-fill text-danger me-1"></i>{{ venue.distance_km }}
+                            </span>
+                        </div>
+                        {% endif %}
+
+                        <p class="wedding-location text-muted small"><i class="bi bi-calendar3 text-success"></i> Best: {{ venue.best_season }} · {{ venue.guest_capacity }}</p>
+                        <p class="wedding-desc flex-grow-1">{{ venue.description[:110] }}…</p>
+
+                        <div class="d-flex gap-2 mt-auto pt-2">
+                            {% if venue.map_url %}
+                            <a href="{{ venue.map_url }}" target="_blank" class="btn btn-sm btn-outline-success flex-grow-1 fw-bold" style="font-size:0.75rem;">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>Map Pin
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('weddings') }}" class="btn btn-sm text-white flex-grow-1 fw-bold" style="background:#be185d; font-size:0.75rem;">
+                                <i class="bi bi-calendar-check me-1"></i>Book Venue
+                            </a>
+                            <a href="{{ url_for('wedding_detail', wedding_id=venue.id) }}" class="btn btn-sm btn-outline-dark" title="View Destination">
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{{ url_for('weddings') }}" class="btn px-5 py-2 fw-bold rounded-pill shadow-sm" style="background:#be185d;color:white;">
+                <i class="bi bi-hearts me-2"></i>View All 10 Mountain & Vedic Wedding Destinations
+            </a>
+        </div>
+    </section>
+
+    <!-- BEST SEASON TRAVEL GUIDE -->
+    <section class="container my-5 py-4" id="travel-guide">
+        <div class="text-center mb-5">
+            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold">Seasonal Insights</span>
+            <h2 class="fw-bold mt-2">When To Visit Devbhoomi?</h2>
+            <p class="text-muted">Uttarakhand presents different wonders with every change of season.</p>
+        </div>
+
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-4 bg-white rounded-4 shadow-sm h-100 border">
+                    <div class="fs-1 text-warning mb-2"><i class="bi bi-sun"></i></div>
+                    <h5 class="fw-bold">Summer (Apr - Jun)</h5>
+                    <p class="text-muted small">Ideal for Char Dham pilgrimage, rafting, and hill station escapes in Mussoorie & Nainital.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 bg-white rounded-4 shadow-sm h-100 border">
+                    <div class="fs-1 text-info mb-2"><i class="bi bi-cloud-drizzle"></i></div>
+                    <h5 class="fw-bold">Monsoon (Jul - Aug)</h5>
+                    <p class="text-muted small">The UNESCO Valley of Flowers bursts into full bloom with hundreds of rare alpine blossoms.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 bg-white rounded-4 shadow-sm h-100 border">
+                    <div class="fs-1 text-success mb-2"><i class="bi bi-brightness-high"></i></div>
+                    <h5 class="fw-bold">Autumn (Sep - Nov)</h5>
+                    <p class="text-muted small">Crystal-clear Himalayan skies offering uninterrupted views from Chopta, Tungnath, and Kausani.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 bg-white rounded-4 shadow-sm h-100 border">
+                    <div class="fs-1 text-primary mb-2"><i class="bi bi-snow"></i></div>
+                    <h5 class="fw-bold">Winter (Dec - Feb)</h5>
+                    <p class="text-muted small">Snow slopes, skiing in Auli, quiet pine trails in Dhanaulti, and peaceful mountain retreats.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FLOATING QUICK JUMP PILL (ACCESSIBLE AT ANY SCROLL POSITION) -->
+    <div class="floating-category-btn">
+        <div class="dropdown">
+            <button class="floating-pill-jump dropdown-toggle border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-compass"></i> Categories
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg p-2" style="border-radius: 12px; font-size: 0.85rem; max-height: 380px; overflow-y: auto;">
+                <li><a class="dropdown-item py-2" href="#recommendation">🤖 Plan Trip (ML)</a></li>
+                <li><a class="dropdown-item py-2" href="#featured-destinations">💎 Top Places</a></li>
+                <li><a class="dropdown-item py-2" href="#chardham">🕉️ Char Dham Circuit</a></li>
+                <li><a class="dropdown-item py-2" href="#temples">🛕 Sacred Temples</a></li>
+                <li><a class="dropdown-item py-2" href="#adventure-routes">🏍️ Bikers & 4x4 Off-Road</a></li>
+                <li><a class="dropdown-item py-2" href="#wildlife-zoos">🐅 Wildlife & Zoos</a></li>
+                <li><a class="dropdown-item py-2" href="#stadiums">🏏 Cricket & Stadiums</a></li>
+                <li><a class="dropdown-item py-2" href="#regions">🏔️ Cultural Regions</a></li>
+                <li><a class="dropdown-item py-2" href="#food">🍛 Food & Nutrition</a></li>
+                <li><a class="dropdown-item py-2" href="#festivals">🎊 Festivals & Yatras</a></li>
+                <li><a class="dropdown-item py-2" href="#weddings">💍 Wedding Points (Tirju Kinare)</a></li>
+            </ul>
+        </div>
+        <a href="#" class="floating-pill-jump" style="padding: 8px 12px;" title="Scroll to Top">
+            <i class="bi bi-arrow-up-short fs-5"></i>
+        </a>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container text-center">
+            <p class="mb-1 text-white fw-semibold">🏔️ Uttarakhand Tourism Explorer</p>
+            <p class="small text-muted mb-0">Discover Devbhoomi Uttarakhand • Comprehensive Travel Guide & Recommendations</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Real-Time User Activity & Exit Tracker -->
+    <script>
+        function sendHeartbeat() {
+            fetch("{{ url_for('heartbeat') }}", { method: "POST" }).catch(() => {});
+        }
+        setInterval(sendHeartbeat, 25000);
+        sendHeartbeat();
+
+        window.addEventListener("beforeunload", function() {
+            navigator.sendBeacon("{{ url_for('user_left') }}");
+        });
+    </script>
+</body>
+</html>

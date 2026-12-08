@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Himalayan Wedding Destinations - Uttarakhand Tourism</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .wedding-hero {
+            background: linear-gradient(135deg, rgba(15,81,50,0.92) 0%, rgba(190,24,93,0.85) 100%), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=90') center/cover no-repeat;
+            color: white;
+            padding: 85px 0 65px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body style="background: #faf7f9;">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <span>🏔️</span> Uttarakhand Explorer
+            </a>
+            <form action="{{ url_for('search') }}" method="GET" class="d-none d-md-flex mx-3" style="max-width: 260px; width: 100%;">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="q" class="form-control" placeholder="Search destination..." required>
+                    <button class="btn btn-success" type="submit"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" data-bs-toggle="dropdown">Explore</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('regions') }}"><i class="bi bi-map me-2 text-success"></i>Cultural Regions</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('food') }}"><i class="bi bi-egg-fried me-2 text-warning"></i>Local Food</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('festivals') }}"><i class="bi bi-calendar-event me-2 text-danger"></i>Festivals & Events</a></li>
+                            <li><a class="dropdown-item active" href="{{ url_for('weddings') }}"><i class="bi bi-hearts me-2 text-pink"></i>Wedding Destinations</a></li>
+                        </ul>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link text-primary fw-bold" href="{{ url_for('admin') }}">
+                                <i class="bi bi-speedometer2"></i> Admin Panel
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <span class="badge-live-user">
+                                <span class="pulse-dot"></span> {{ current_user.username }}
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-outline-danger ms-2" href="{{ url_for('logout') }}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" href="{{ url_for('login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-success px-3 ms-2 text-white" href="{{ url_for('register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- PAGE HERO -->
+    <header class="wedding-hero">
+        <div class="container">
+            <span class="badge px-3 py-2 rounded-pill fw-semibold mb-3" style="background:rgba(255,255,255,0.25);color:#fff;">
+                💍 Destination Weddings in Uttarakhand
+            </span>
+            <h1 class="display-4 fw-bold mb-3">Say 'I Do' in the Himalayas</h1>
+            <p class="lead mb-0 max-w-700 mx-auto" style="color:rgba(255,255,255,0.9);">Riverside ghats, serene pine forests, alpine panoramas, and heritage lake resorts — celebrate eternal love surrounded by Devbhoomi's majestic nature.</p>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container my-5">
+        <!-- DISCLAIMER BANNER -->
+        <div class="alert alert-warning border-0 rounded-4 shadow-sm mb-5 p-4 d-flex align-items-center gap-3">
+            <i class="bi bi-exclamation-triangle-fill fs-2 text-warning flex-shrink-0"></i>
+            <div>
+                <strong class="d-block mb-1 text-dark">Important Planning Notice:</strong>
+                <span class="small text-secondary">
+                    Scenic areas listed here are destination areas and geographic regions, not automatically bookable venues. Always verify directly with individual resorts, heritage hotels, and local authorities for permissions, capacity, and seasonal road logistics.
+                </span>
+            </div>
+        </div>
+
+        <!-- SEASON FILTERS -->
+        <div class="d-flex flex-wrap gap-2 justify-content-center mb-5">
+            <a href="{{ url_for('weddings') }}" class="filter-pill {{ 'active' if not season_filter else '' }}">
+                <i class="bi bi-stars me-1"></i> All Seasons
+            </a>
+            <a href="{{ url_for('weddings', season='Oct') }}" class="filter-pill {{ 'active' if season_filter == 'Oct' else '' }}">
+                🍁 Autumn / Winter
+            </a>
+            <a href="{{ url_for('weddings', season='Mar') }}" class="filter-pill {{ 'active' if season_filter == 'Mar' else '' }}">
+                🌸 Spring / Summer
+            </a>
+        </div>
+
+        <!-- WEDDING CARDS GRID -->
+        <div class="row g-4">
+            {% if venues %}
+                {% for venue in venues %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="wedding-card h-100">
+                        <div class="wedding-img-wrap">
+                            <img src="{{ venue.image }}" alt="{{ venue.name }}" loading="lazy"
+                                 onerror="this.src='/static/images/weddings/triyuginarayan.jpg'">
+                            <span class="wedding-district-badge"><i class="bi bi-geo-alt-fill"></i> {{ venue.district }}</span>
+                        </div>
+                        <div class="wedding-body d-flex flex-column">
+                            <h5 class="wedding-name">{{ venue.name }}</h5>
+
+                            <!-- Exact Location & Transit Distance -->
+                            <div class="mb-2">
+                                <span class="badge bg-light text-dark border text-wrap text-start" style="font-size:0.75rem;">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ venue.location }}
+                                </span>
+                            </div>
+                            {% if venue.distance_km %}
+                            <div class="mb-2">
+                                <span class="badge bg-secondary-subtle text-dark border text-wrap text-start" style="font-size:0.72rem;">
+                                    <i class="bi bi-signpost-2-fill text-danger me-1"></i>{{ venue.distance_km }}
+                                </span>
+                            </div>
+                            {% endif %}
+
+                            <p class="wedding-location text-muted small"><i class="bi bi-calendar3 text-success"></i> Best: {{ venue.best_season }}</p>
+                            <p class="wedding-desc flex-grow-1">{{ venue.description[:120] }}…</p>
+
+                            {% if venue.wedding_styles %}
+                            <div class="wedding-tags mb-3">
+                                {% for style in venue.wedding_styles.split(',')[:3] %}
+                                <span class="badge bg-pink-subtle text-pink">{{ style.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div class="d-flex align-items-center justify-content-between small text-muted pt-2 border-top mb-3">
+                                <span><i class="bi bi-people text-secondary"></i> {{ venue.guest_capacity[:20] }}</span>
+                                <span><i class="bi bi-currency-rupee text-success"></i> {{ venue.budget_range[:20] }}</span>
+                            </div>
+
+                            <div class="d-flex gap-2 mt-auto">
+                                {% if venue.map_url %}
+                                <a href="{{ venue.map_url }}" target="_blank" class="btn btn-sm btn-outline-success flex-grow-1 fw-bold" style="font-size:0.75rem;">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>Maps
+                                </a>
+                                {% endif %}
+                                <button type="button" class="btn btn-sm text-white flex-grow-1 fw-bold" style="background:#be185d; font-size:0.75rem;" onclick="openBookingModal('{{ venue.id }}', '{{ venue.name|replace("'", "\\'") }}')">
+                                    <i class="bi bi-calendar-check me-1"></i>Book Venue
+                                </button>
+                                <a href="{{ url_for('wedding_detail', wedding_id=venue.id) }}" class="btn btn-sm btn-outline-dark" title="View Itinerary">
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted fs-5">No destination venues found for this filter.</p>
+                    <a href="{{ url_for('weddings') }}" class="btn px-4 py-2" style="background:#be185d;color:white;">View All Destinations</a>
+                </div>
+            {% endif %}
+        </div>
+    
+        <!-- ==========================================
+             BOOKING MODAL & DEDICATED BOOKING SYSTEM
+             ========================================== -->
+        <div class="modal fade" id="weddingBookingModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content rounded-4 border-0 shadow">
+                    <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f5132 0%, #be185d 100%);">
+                        <h5 class="modal-title fw-bold" id="modalTitle"><i class="bi bi-heart-fill text-warning me-2"></i>Himalayan Destination Wedding Booking</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form action="{{ url_for('book_wedding') }}" method="POST">
+                        <div class="modal-body p-4">
+                            <input type="hidden" id="modal_destination_id" name="destination_id" value="">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-bold text-dark">Selected Wedding Destination</label>
+                                    <input type="text" class="form-control form-control-lg bg-light fw-bold text-success" id="modal_venue_name" name="venue_name" readonly required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Client Full Name</label>
+                                    <input type="text" class="form-control" name="client_name" placeholder="e.g. Rohit Sharma" value="{{ current_user.username if current_user.is_authenticated else '' }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Contact Phone (WhatsApp enabled)</label>
+                                    <input type="tel" class="form-control" name="client_phone" placeholder="+91 98765 43210" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Email Address</label>
+                                    <input type="email" class="form-control" name="client_email" placeholder="name@example.com" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Estimated Wedding Date</label>
+                                    <input type="date" class="form-control" name="event_date" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Expected Guests</label>
+                                    <input type="number" class="form-control" name="guest_count" min="10" max="2000" value="100" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Celebration Type</label>
+                                    <select class="form-select" name="package_type">
+                                        <option value="Sacred Vedic Phere (Tirju Kinare)">Sacred Vedic Phere (Tirju Kinare)</option>
+                                        <option value="Full Destination Wedding (3 Days)" selected>Full Destination Wedding (3 Days)</option>
+                                        <option value="Intimate Mountain Mandap">Intimate Mountain Mandap</option>
+                                        <option value="Riverside Ganga Sangeet & Reception">Riverside Ganga Sangeet & Reception</option>
+                                        <option value="Luxury Clifftop Resort Ceremony">Luxury Clifftop Resort Ceremony</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Estimated Budget Tier</label>
+                                    <select class="form-select" name="estimated_budget">
+                                        <option value="₹10L - ₹25L">₹10L - ₹25L</option>
+                                        <option value="₹25L - ₹50L" selected>₹25L - ₹50L</option>
+                                        <option value="₹50L - ₹1 Cr">₹50L - ₹1 Cr</option>
+                                        <option value="₹1 Cr+">₹1 Cr+ (Luxury / Royal)</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Special Requests / Catering / Helicopter Transfers</label>
+                                    <textarea class="form-control" name="notes" rows="2" placeholder="Tell us about pure vegetarian / sattvik catering, priest requirements, transit shuttles, accommodation needs..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn text-white px-4 py-2 fw-bold" style="background:#be185d;">
+                                <i class="bi bi-send-fill me-1"></i> Register Booking Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openBookingModal(destId, venueName) {
+                document.getElementById('modal_destination_id').value = destId;
+                document.getElementById('modal_venue_name').value = venueName;
+                var myModal = new bootstrap.Modal(document.getElementById('weddingBookingModal'));
+                myModal.show();
+            }
+        </script>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container text-center">
+            <p class="mb-1 text-white fw-semibold">🏔️ Uttarakhand Tourism Explorer</p>
+            <p class="small text-muted mb-0">Discover Devbhoomi Uttarakhand • Comprehensive Travel Guide & Recommendations</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

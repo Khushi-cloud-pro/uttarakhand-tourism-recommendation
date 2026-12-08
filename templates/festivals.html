@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festivals & Fairs of Uttarakhand - Cultural Calendar</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .fest-page-hero {
+            background: linear-gradient(135deg, #071e11 0%, #0d3821 100%);
+            padding: 80px 0 60px;
+            color: white;
+            text-align: center;
+        }
+        .filter-panel {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            margin-top: -30px;
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body style="background: #f8fafc;">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <span>🏔️</span> Uttarakhand Explorer
+            </a>
+            <form action="{{ url_for('search') }}" method="GET" class="d-none d-md-flex mx-3" style="max-width: 260px; width: 100%;">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="q" class="form-control" placeholder="Search destination..." required>
+                    <button class="btn btn-success" type="submit"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" data-bs-toggle="dropdown">Explore</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('regions') }}"><i class="bi bi-map me-2 text-success"></i>Cultural Regions</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('food') }}"><i class="bi bi-egg-fried me-2 text-warning"></i>Local Food</a></li>
+                            <li><a class="dropdown-item active" href="{{ url_for('festivals') }}"><i class="bi bi-calendar-event me-2 text-danger"></i>Festivals & Events</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('weddings') }}"><i class="bi bi-hearts me-2 text-pink"></i>Wedding Destinations</a></li>
+                        </ul>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link text-primary fw-bold" href="{{ url_for('admin') }}">
+                                <i class="bi bi-speedometer2"></i> Admin Panel
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <span class="badge-live-user">
+                                <span class="pulse-dot"></span> {{ current_user.username }}
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-outline-danger ms-2" href="{{ url_for('logout') }}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" href="{{ url_for('login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-success px-3 ms-2 text-white" href="{{ url_for('register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- PAGE HERO -->
+    <header class="fest-page-hero">
+        <div class="container">
+            <span class="badge px-3 py-2 rounded-pill fw-semibold mb-3" style="background:rgba(245,158,11,0.2);color:#f59e0b;">
+                <i class="bi bi-calendar-range"></i> Living Himalayan Heritage
+            </span>
+            <h1 class="display-4 fw-bold mb-3">Festivals & Cultural Events</h1>
+            <p class="lead mb-0 max-w-700 mx-auto" style="color:rgba(255,255,255,0.75);">Discover the divine melas, spring celebrations, folk fairs, and sacred rituals that define the heart of Uttarakhand.</p>
+        </div>
+    </header>
+
+    <!-- FILTER & LEGEND PANEL -->
+    <div class="container">
+        <div class="filter-panel">
+            <form action="{{ url_for('festivals') }}" method="GET" class="row g-3 align-items-center">
+                <div class="col-md-5">
+                    <label class="form-label small fw-bold text-muted mb-1"><i class="bi bi-funnel"></i> Filter by Region</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('festivals', month=month_filter) }}" class="filter-pill {{ 'active' if not region_filter else '' }}">All</a>
+                        <a href="{{ url_for('festivals', region='Garhwal', month=month_filter) }}" class="filter-pill {{ 'active' if region_filter == 'Garhwal' else '' }}">Garhwal</a>
+                        <a href="{{ url_for('festivals', region='Kumaon', month=month_filter) }}" class="filter-pill {{ 'active' if region_filter == 'Kumaon' else '' }}">Kumaon</a>
+                        <a href="{{ url_for('festivals', region='Jaunsar', month=month_filter) }}" class="filter-pill {{ 'active' if region_filter == 'Jaunsar' else '' }}">Jaunsar</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="month" class="form-label small fw-bold text-muted mb-1"><i class="bi bi-calendar-month"></i> Month</label>
+                    <div class="input-group">
+                        <select name="month" id="month" class="form-select form-select-sm">
+                            <option value="">All Months</option>
+                            {% for m in ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
+                            <option value="{{ m }}" {{ 'selected' if month_filter == m else '' }}>{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if region_filter %}
+                        <input type="hidden" name="region" value="{{ region_filter }}">
+                        {% endif %}
+                        <button type="submit" class="btn btn-sm btn-success">Filter</button>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted mb-1"><i class="bi bi-shield-check"></i> Date Confidence</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge badge-fixed" title="Fixed solar or calendar date">📅 Fixed</span>
+                        <span class="badge badge-variable" title="Lunar/Hindu calendar based">🗓️ Variable</span>
+                        <span class="badge badge-tba" title="Determined by local temple committees">📢 TBA</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="container my-5">
+        <div class="row g-4">
+            {% if festivals %}
+                {% for fest in festivals %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100 bg-white">
+                        <div class="position-relative" style="height: 220px; background: #0a1f14;">
+                            <img src="{{ fest.image }}" alt="{{ fest.name }}" class="w-100 h-100 object-fit-cover" loading="lazy"
+                                 onerror="this.src='/static/images/festivals/kumbh_mela.jpg'">
+                            <span class="festival-confidence-badge {{ 'badge-fixed' if fest.date_confidence == 'fixed' else 'badge-variable' if fest.date_confidence == 'variable' else 'badge-tba' }}">
+                                {% if fest.date_confidence == 'fixed' %}📅 Fixed Date{% elif fest.date_confidence == 'variable' %}🗓️ Variable Date{% else %}📢 TBA{% endif %}
+                            </span>
+                            <span class="position-absolute bottom-0 start-0 m-3 badge bg-dark bg-opacity-75 text-white">
+                                <i class="bi bi-tag-fill me-1 text-warning"></i> {{ fest.region }}
+                            </span>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h5 class="fw-bold mb-1 text-dark">{{ fest.name }}</h5>
+                            <p class="small text-muted mb-2">
+                                <i class="bi bi-geo-alt-fill text-danger"></i> {{ fest.location }} · <i class="bi bi-calendar3 text-success"></i> {{ fest.month }}
+                            </p>
+                            <p class="text-secondary small leading-relaxed mb-3 flex-grow-1">
+                                {{ fest.description[:130] }}…
+                            </p>
+                            <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
+                                <span class="badge bg-light text-dark border"><i class="bi bi-clock"></i> {{ fest.duration }}</span>
+                                <a href="{{ url_for('festival_detail', festival_id=fest.id) }}" class="btn btn-sm btn-outline-success fw-semibold">
+                                    Explore Event & Plan Visit <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted fs-5">No festivals found matching your criteria.</p>
+                    <a href="{{ url_for('festivals') }}" class="btn btn-success">View All Festivals</a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container text-center">
+            <p class="mb-1 text-white fw-semibold">🏔️ Uttarakhand Tourism Explorer</p>
+            <p class="small text-muted mb-0">Discover Devbhoomi Uttarakhand • Comprehensive Travel Guide & Recommendations</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Trip Itinerary - Uttarakhand Tourism Explorer</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .km-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(15, 81, 50, 0.1);
+            color: #0f5132;
+            border: 1px solid rgba(15, 81, 50, 0.25);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+        .nutrition-chip {
+            display: inline-block;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 0.72rem;
+            color: #475569;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+        .sugar-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .altitude-badge {
+            background: rgba(14, 116, 144, 0.12);
+            color: #0e7490;
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg custom-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <span>🏔️</span> Uttarakhand Explorer
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a href="{{ url_for('index') }}#recommendation" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-arrow-left"></i> Change Preferences
+                </a>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        Explore
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('index') }}#chardham"><i class="bi bi-flower1 me-2 text-warning"></i>Char Dham</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('index') }}#temples"><i class="bi bi-shield-shaded me-2 text-success"></i>Sacred Temples</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('index') }}#adventure-routes"><i class="bi bi-compass me-2 text-danger"></i>Adventure & Off-Road</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('index') }}#wildlife-zoos"><i class="bi bi-tree me-2 text-success"></i>Wildlife & Zoos</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('index') }}#stadiums"><i class="bi bi-trophy me-2 text-primary"></i>Stadiums</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('food') }}"><i class="bi bi-egg-fried me-2 text-warning"></i>Local Food</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('festivals') }}"><i class="bi bi-calendar-event me-2 text-danger"></i>Festivals & Events</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('weddings') }}"><i class="bi bi-hearts me-2 text-pink"></i>Wedding Destinations</a></li>
+                    </ul>
+                </div>
+                {% if current_user.is_authenticated and current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin') }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-speedometer2"></i> Admin Panel
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- RESULTS HEADER -->
+    <section class="py-5 bg-white border-bottom shadow-sm">
+        <div class="container text-center">
+            <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold">
+                <i class="bi bi-check2-circle"></i> AI / ML Personalized Travel Plan
+            </span>
+            <h1 class="fw-bold mt-2">Your Tailored Uttarakhand Experience</h1>
+            <p class="text-muted max-w-700 mx-auto">
+                Synthesized for your budget of <strong>₹{{ "{:,.0f}".format(user_prefs.budget) }}</strong>, 
+                <strong>{{ user_prefs.days }} Days</strong> duration, <strong>{{ user_prefs.season|capitalize }}</strong> season, and 
+                <strong>{{ user_prefs.travelType|capitalize }}</strong> travel style.
+            </p>
+        </div>
+    </section>
+
+    <!-- TOP DESTINATION CARDS -->
+    <div class="container my-5">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h3 class="fw-bold mb-0">Recommended Base Destinations</h3>
+                <p class="text-muted small mb-0">Ranked by cosine similarity and machine-learned quality scores.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for dest in recommendations %}
+            <div class="col-lg-4 col-md-6">
+                <div class="destination-card h-100">
+                    <div class="card-img-wrap">
+                        <img src="{{ dest.image }}" alt="{{ dest.name }}" loading="lazy" onerror="this.src='/static/images/foods/kafuli.jpg'">
+                        <div class="rank-badge">
+                            #{{ loop.index }} Match
+                        </div>
+                        <div class="match-pill">
+                            <i class="bi bi-bullseye text-success"></i> {{ dest.match_percentage }}% Match
+                        </div>
+                    </div>
+
+                    <div class="card-body-custom d-flex flex-column">
+                        <h3 class="card-title">{{ dest.name }}</h3>
+                        <div class="card-location mb-1">
+                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ dest.location }}
+                        </div>
+
+                        <!-- Distance in KM -->
+                        <div class="mb-2">
+                            <span class="km-badge text-wrap text-start">
+                                <i class="bi bi-signpost-2-fill text-danger me-1"></i>{{ dest.distance_km }}
+                            </span>
+                        </div>
+
+                        <p class="text-muted small mb-3 flex-grow-1">
+                            {{ dest.description[:115] }}...
+                        </p>
+
+                        <div class="feature-pills mb-3">
+                            <span class="feature-pill"><i class="bi bi-currency-rupee text-success"></i> ₹{{ "{:,.0f}".format(dest.budget) }}</span>
+                            <span class="feature-pill"><i class="bi bi-clock text-primary"></i> {{ dest.days }} Days</span>
+                            <span class="feature-pill"><i class="bi bi-tree text-success"></i> Nature {{ dest.nature }}/5</span>
+                            <span class="feature-pill"><i class="bi bi-compass text-danger"></i> Adv {{ dest.adventure }}/5</span>
+                        </div>
+
+                        <!-- POPULAR ACTIVITIES WITH PRECISE LOCATION MAP PINS -->
+                        <div class="mb-3">
+                            <div class="fw-semibold small text-uppercase text-muted mb-2">
+                                <i class="bi bi-pin-map text-danger"></i> Popular Activities & Map Pins:
+                            </div>
+                            {% for act in dest.activities[:3] %}
+                            <div class="activity-badge">
+                                <span class="activity-name">{{ act.name }}</span>
+                                <a href="https://www.google.com/maps/search/?api=1&query={{ act.location_query|urlencode }}" 
+                                   target="_blank" 
+                                   class="activity-map-link" 
+                                   title="View activity location on Google Maps">
+                                    <i class="bi bi-geo-alt-fill"></i> Map
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-auto pt-2">
+                            <a href="{{ url_for('details', dest_id=dest.id, days=user_prefs.days) }}" class="btn btn-outline-success w-100 fw-semibold">
+                                View Full Details & Itinerary <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- MATCHING SACRED TEMPLES ALONG ROUTE -->
+    {% if related_temples %}
+    <section class="py-5 my-4" style="background: #f8fafc;">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill fw-semibold">
+                        <i class="bi bi-flower1 me-1"></i> Spiritual Sites On Your Route
+                    </span>
+                    <h3 class="fw-bold mt-2 mb-0">Sacred Temples & Shrines</h3>
+                    <p class="text-muted small mt-1">Revered Himalayan temples along your travel circuit with exact distance in KM.</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                {% for temple in related_temples %}
+                <div class="col-lg-3 col-md-6">
+                    <div class="card h-100 border rounded-4 shadow-sm overflow-hidden bg-white">
+                        <div style="position:relative; height:150px;">
+                            <img src="{{ temple.image }}" alt="{{ temple.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/temples/tungnath.jpg'">
+                            <span class="altitude-badge" style="position:absolute; top:10px; right:10px;">{{ temple.altitude.split(' ')[0] }}</span>
+                        </div>
+                        <div class="card-body p-3 d-flex flex-column">
+                            <h5 class="fw-bold fs-6 mb-1">{{ temple.name }}</h5>
+                            <div class="small text-success mb-2">{{ temple.deity }}</div>
+                            <div class="mb-2">
+                                <span class="km-badge text-wrap text-start">
+                                    <i class="bi bi-signpost-2-fill text-danger me-1"></i>{{ temple.distance_km }}
+                                </span>
+                            </div>
+                            <p class="text-muted small flex-grow-1 mb-2">{{ temple.significance[:95] }}…</p>
+                            <a href="{{ temple.map_url }}" target="_blank" class="btn btn-outline-success btn-sm w-100 fw-semibold mt-auto">
+                                <i class="bi bi-geo-alt-fill me-1"></i> Google Maps Pin
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- MATCHING ADVENTURE, BIKING & 4X4 OFF-ROAD TRACKS -->
+    {% if related_adventures %}
+    <section class="container my-5 py-2">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill fw-semibold">
+                    <i class="bi bi-speedometer2 me-1"></i> Adventure & Expeditions
+                </span>
+                <h3 class="fw-bold mt-2 mb-0">Bikers, Cars & 4x4 Off-Road Tracks Nearby</h3>
+                <p class="text-muted small mt-1">Extreme trails, riding circuits and mountain treks matched to your route.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for adv in related_adventures %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border rounded-4 shadow-sm overflow-hidden bg-white">
+                    <div style="position:relative; height:160px;">
+                        <img src="{{ adv.image }}" alt="{{ adv.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/adventure/mana_pass_4x4.jpg'">
+                        <span class="badge bg-danger" style="position:absolute; top:10px; right:10px;">{{ adv.route_type }}</span>
+                    </div>
+                    <div class="card-body p-3 d-flex flex-column">
+                        <h5 class="fw-bold fs-6 mb-1">{{ adv.name }}</h5>
+                        <div class="small text-muted mb-2"><strong>Summit:</strong> {{ adv.highest_point.split('(')[0] }} · {{ adv.difficulty.split(' ')[0] }}</div>
+                        <div class="mb-2">
+                            <span class="km-badge text-wrap text-start">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ adv.distance_km }}
+                            </span>
+                        </div>
+                        <p class="text-muted small flex-grow-1 mb-2">{{ adv.highlights[:100] }}…</p>
+                        <a href="{{ adv.map_url }}" target="_blank" class="btn btn-outline-dark btn-sm w-100 fw-semibold mt-auto">
+                            <i class="bi bi-map me-1"></i> Route Map & GPS
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- MATCHING WILDLIFE, ZOOS & STADIUMS -->
+    {% if related_wildlife or related_stadiums %}
+    <section class="py-5 my-4" style="background:#0f172a; color:white;">
+        <div class="container">
+            <div class="row g-5">
+                {% if related_wildlife %}
+                <div class="col-lg-6">
+                    <span class="badge bg-success px-3 py-2 rounded-pill fw-semibold mb-2">
+                        🐅 Wildlife Reserves & Zoos
+                    </span>
+                    <h3 class="fw-bold text-white mb-3">Wildlife Sanctuaries & Zoos</h3>
+                    <div class="row g-3">
+                        {% for w in related_wildlife[:2] %}
+                        <div class="col-12">
+                            <div class="card border-0 rounded-4 shadow p-3 text-white" style="background:#1e293b;">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="fw-bold mb-1 fs-6">{{ w.name }}</h5>
+                                    <span class="badge bg-success">{{ w.category }}</span>
+                                </div>
+                                <div class="mb-2">
+                                    <span class="badge bg-dark text-white-50 border border-secondary text-wrap text-start" style="font-size:0.75rem;">
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ w.distance_km }}
+                                    </span>
+                                </div>
+                                <p class="small text-white-50 mb-2">{{ w.fauna_flora[:95] }}…</p>
+                                <a href="{{ w.map_url }}" target="_blank" class="btn btn-outline-success btn-sm align-self-start">
+                                    View Safari Location →
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if related_stadiums %}
+                <div class="col-lg-6">
+                    <span class="badge bg-primary px-3 py-2 rounded-pill fw-semibold mb-2">
+                        🏏 Sports & Arenas
+                    </span>
+                    <h3 class="fw-bold text-white mb-3">Cricket & Sports Stadiums</h3>
+                    <div class="row g-3">
+                        {% for s in related_stadiums[:2] %}
+                        <div class="col-12">
+                            <div class="card border-0 rounded-4 shadow p-3 text-white" style="background:#1e293b;">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="fw-bold mb-1 fs-6">{{ s.name }}</h5>
+                                    <span class="badge bg-primary">Cap: {{ s.capacity }}</span>
+                                </div>
+                                <div class="mb-2">
+                                    <span class="badge bg-dark text-white-50 border border-secondary text-wrap text-start" style="font-size:0.75rem;">
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ s.distance_km }}
+                                    </span>
+                                </div>
+                                <p class="small text-white-50 mb-2">{{ s.description[:95] }}…</p>
+                                <a href="{{ s.map_url }}" target="_blank" class="btn btn-outline-info btn-sm align-self-start">
+                                    Google Maps Stadium Pin →
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- RELATED FOOD SECTION (WITH NUTRITION, SUGAR LEVEL & EATERIES) -->
+    {% if related_foods %}
+    <section class="container my-5 py-2">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill fw-semibold">
+                    <i class="bi bi-egg-fried me-1"></i> Culinary & Nutrition Guide
+                </span>
+                <h3 class="fw-bold mt-2 mb-0">Authentic Mountain Dishes & Eateries</h3>
+                <p class="text-muted small mt-1">Grounding Pahadi superfoods with nutritional values, sugar levels, and exact Google Maps eatery locations.</p>
+            </div>
+            <a href="{{ url_for('food') }}" class="btn btn-outline-warning btn-sm fw-semibold d-none d-md-block">
+                View All Dishes <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for dish in related_foods %}
+            <div class="col-lg-3 col-md-6 col-sm-6">
+                <div class="food-card h-100 border rounded-4 shadow-sm p-0 overflow-hidden d-flex flex-column bg-white">
+                    <div class="food-card-img" style="height: 160px; position:relative;">
+                        <img src="{{ dish.image }}" alt="{{ dish.name }}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='/static/images/foods/kafuli.jpg'">
+                        <span class="food-region-badge">{{ dish.region }}</span>
+                    </div>
+                    <div class="food-card-body p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="food-name fw-bold mb-0 fs-6">{{ dish.name }}</h5>
+                            <span class="badge bg-success-subtle text-success">{{ dish.dietary }}</span>
+                        </div>
+
+                        <!-- Distance in KM -->
+                        <div class="mb-2">
+                            <span class="km-badge text-wrap text-start">
+                                <i class="bi bi-signpost-2-fill text-danger me-1"></i>{{ dish.distance_km }}
+                            </span>
+                        </div>
+
+                        <!-- Nutrition Chips -->
+                        <div class="mb-2">
+                            <span class="nutrition-chip"><strong>{{ dish.calories }}</strong> kcal</span>
+                            <span class="nutrition-chip">P: <strong>{{ dish.protein }}g</strong></span>
+                            <span class="nutrition-chip">C: <strong>{{ dish.carbs }}g</strong></span>
+                            <span class="nutrition-chip">F: <strong>{{ dish.fats }}g</strong></span>
+                        </div>
+
+                        <!-- Sugar Level / Glycemic Index -->
+                        <div class="mb-2">
+                            <span class="sugar-badge text-wrap text-start">
+                                <i class="bi bi-heart-pulse-fill me-1"></i>{{ dish.sugar_level }}
+                            </span>
+                        </div>
+
+                        <p class="food-desc small text-muted flex-grow-1 mb-2">{{ dish.description[:85] }}…</p>
+
+                        <!-- Google Maps Eatery Link -->
+                        {% if dish.destination_link %}
+                        <a href="{{ dish.destination_link }}" target="_blank" class="btn btn-sm btn-outline-warning text-dark fw-bold w-100 mb-2">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ dish.eatery_name[:24] }} (Map)
+                        </a>
+                        {% endif %}
+
+                        <a href="{{ url_for('food_detail', food_id=dish.id) }}" class="btn btn-sm btn-success w-100 fw-semibold">
+                            Full Recipe & Nutrition →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- RELATED FESTIVALS -->
+    {% if related_festivals %}
+    <section class="py-5 my-4" style="background: linear-gradient(135deg, #0a1f14 0%, #0f2d1c 100%);">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background:rgba(245,158,11,0.2);color:#f59e0b;">
+                        <i class="bi bi-calendar-event me-1"></i> Cultural Yatras & Celebrations
+                    </span>
+                    <h3 class="fw-bold mt-2 mb-0 text-white">Festivals & Sacred Fairs Nearby</h3>
+                </div>
+                <a href="{{ url_for('festivals') }}" class="btn btn-outline-light btn-sm fw-semibold d-none d-md-block">
+                    All Festivals <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="row g-4">
+                {% for fest in related_festivals %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="festival-card h-100">
+                        <div class="festival-img-wrap">
+                            <img src="{{ fest.image }}" alt="{{ fest.name }}" loading="lazy" onerror="this.src='/static/images/festivals/kumbh_mela.jpg'">
+                            <span class="festival-confidence-badge {{ 'badge-fixed' if fest.date_confidence == 'fixed' else 'badge-variable' }}">
+                                📅 {{ fest.month }}
+                            </span>
+                        </div>
+                        <div class="festival-body d-flex flex-column">
+                            <h5 class="festival-name">{{ fest.name }}</h5>
+                            <p class="festival-location"><i class="bi bi-geo-alt-fill text-warning"></i> {{ fest.location }}</p>
+                            <p class="festival-desc flex-grow-1">{{ fest.description[:110] }}…</p>
+                            <a href="{{ url_for('festival_detail', festival_id=fest.id) }}" class="btn btn-sm btn-outline-light w-100 fw-semibold mt-auto">
+                                Explore Festival <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- RELATED WEDDING DESTINATIONS (INCLUDING TIRJU KINARE) -->
+    {% if related_weddings %}
+    <section class="container my-5 py-2">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background:#fdf2f8;color:#9d174d;">
+                    💍 Wedding Destinations
+                </span>
+                <h3 class="fw-bold mt-2 mb-0">Say 'I Do' at Tirju Kinare & Mountain Venues</h3>
+                <p class="text-muted small mt-1">Sacred Vedic wedding temples and scenic riverfront resort mandaps.</p>
+            </div>
+            <a href="{{ url_for('weddings') }}" class="btn btn-sm fw-semibold d-none d-md-block" style="background:#be185d;color:white;">
+                All Wedding Venues <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for venue in related_weddings %}
+            <div class="col-lg-4 col-md-6">
+                <div class="wedding-card h-100">
+                    <div class="wedding-img-wrap">
+                        <img src="{{ venue.image }}" alt="{{ venue.name }}" loading="lazy" onerror="this.src='/static/images/weddings/triyuginarayan.jpg'">
+                        <span class="wedding-district-badge"><i class="bi bi-geo-alt-fill"></i> {{ venue.district }}</span>
+                    </div>
+                    <div class="wedding-body d-flex flex-column">
+                        <h5 class="wedding-name">{{ venue.name }}</h5>
+                        <p class="wedding-location text-muted small"><i class="bi bi-calendar3 text-success"></i> Best: {{ venue.best_season }} · {{ venue.guest_capacity }}</p>
+                        <p class="wedding-desc flex-grow-1">{{ venue.description[:120] }}…</p>
+                        <div class="wedding-tags mb-3">
+                            {% for style in venue.wedding_styles.split(',')[:2] %}
+                            <span class="badge bg-pink-subtle text-pink">{{ style.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        <a href="{{ url_for('wedding_detail', wedding_id=venue.id) }}" class="btn btn-sm w-100 fw-semibold mt-auto" style="background:#be185d;color:white;">
+                            Explore Wedding Point <i class="bi bi-heart-fill ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container text-center">
+            <p class="mb-1 text-white fw-semibold">🏔️ Uttarakhand Tourism Explorer</p>
+            <p class="small text-muted mb-0">Discover Devbhoomi Uttarakhand • Comprehensive Travel Guide & Recommendations</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function sendHeartbeat() {
+            fetch("{{ url_for('heartbeat') }}", { method: "POST" }).catch(() => {});
+        }
+        setInterval(sendHeartbeat, 25000);
+        sendHeartbeat();
+
+        window.addEventListener("beforeunload", function() {
+            navigator.sendBeacon("{{ url_for('user_left') }}");
+        });
+    </script>
+</body>
+</html>
